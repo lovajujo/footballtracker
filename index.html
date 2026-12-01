@@ -33,6 +33,12 @@
 
         * { box-sizing: border-box; }
 
+        /* Nyelvváltó */
+        #lang-bar { max-width: 1400px; margin: 0 auto 6px; display: flex; justify-content: flex-end; }
+        #lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+            #lang-switch button { background: var(--bg); color: #888; border: none; padding: 4px 10px; font-weight: bold; font-size: 0.78em; cursor: pointer; }
+            #lang-switch button.active { background: var(--text); color: #000; }
+
         .hidden { display: none !important; }
 
         /* Általános gombok */
@@ -318,43 +324,49 @@
 </head>
 <body onbeforeunload="return 'Biztosan elhagyod az oldalt?'">
 
+    <div id="lang-bar">
+        <span id="lang-switch">
+            <button type="button" data-lang="hu" onclick="applyLang('hu')">HU</button><button type="button" data-lang="en" onclick="applyLang('en')">EN</button>
+        </span>
+    </div>
+
     <div id="view-menu" class="view-container">
-        <h2>Modul kiválasztása</h2>
-        <button class="menu-btn" onclick="initModule('fieldtilt')">⚽ Alap statisztika (Field Tilt)</button>
-        <button class="menu-btn ppda" onclick="initModule('ppda')">📊 Labdabirtoklás (PPDA)</button>
-        <button class="menu-btn custom" onclick="showCustomConfig()">⚙️ Egyedi Kódoló Panel</button>
-        <button class="menu-btn report" onclick="openReport()">📄 Post-match report generálása</button>
+        <h2 data-i18n="menu.title">Modul kiválasztása</h2>
+        <button class="menu-btn" onclick="initModule('fieldtilt')" data-i18n="menu.ft">⚽ Alap statisztika (Field Tilt)</button>
+        <button class="menu-btn ppda" onclick="initModule('ppda')" data-i18n="menu.ppda">📊 Labdabirtoklás (PPDA)</button>
+        <button class="menu-btn custom" onclick="showCustomConfig()" data-i18n="menu.custom">⚙️ Egyedi Kódoló Panel</button>
+        <button class="menu-btn report" onclick="openReport()" data-i18n="menu.report">📄 Post-match report generálása</button>
     </div>
 
     <div id="view-config" class="view-container hidden">
-        <h2>Egyedi Címkék Beállítása</h2>
+        <h2 data-i18n="cfg.title">Egyedi Címkék Beállítása</h2>
         <div class="config-row">
-            <input type="text" id="custom-name" placeholder="Esemény neve (pl. Lövés)">
-            <input type="text" id="custom-hotkey" placeholder="Gomb (pl. A)" maxlength="1" style="text-transform: uppercase;">
+            <input type="text" id="custom-name" placeholder="Esemény neve (pl. Lövés)" data-i18n-ph="cfg.namePh">
+            <input type="text" id="custom-hotkey" placeholder="Gomb (pl. A)" data-i18n-ph="cfg.keyPh" maxlength="1" style="text-transform: uppercase;">
             <select id="custom-team">
-                <option value="Hazai">Hazai</option>
-                <option value="Vendég">Vendég</option>
+                <option value="Hazai" data-i18n="team.home">Hazai</option>
+                <option value="Vendég" data-i18n="team.away">Vendég</option>
             </select>
-            <button class="btn-ctrl" style="background: var(--success);" onclick="addCustomTag()">Hozzáad</button>
+            <button class="btn-ctrl" style="background: var(--success);" onclick="addCustomTag()" data-i18n="cfg.add">Hozzáad</button>
         </div>
         <ul id="custom-tags-list"></ul>
         <div class="grid-2" style="margin-top: 20px;">
-            <button class="btn-ctrl" style="background: var(--gray);" onclick="saveConfig()">Mentés fájlba</button>
-            <button class="btn-ctrl" style="background: var(--gray);" onclick="document.getElementById('file-upload').click()">Betöltés fájlból</button>
+            <button class="btn-ctrl" style="background: var(--gray);" onclick="saveConfig()" data-i18n="cfg.save">Mentés fájlba</button>
+            <button class="btn-ctrl" style="background: var(--gray);" onclick="document.getElementById('file-upload').click()" data-i18n="cfg.load">Betöltés fájlból</button>
             <input type="file" id="file-upload" class="hidden" accept=".json" onchange="loadConfig(event)">
         </div>
-        <button class="menu-btn custom" style="margin-top: 20px;" onclick="initModule('custom')">Tovább a meccshez ➔</button>
-        <button class="btn-ctrl" style="width: 100%; background: var(--text); color: black; margin-top: 10px;" onclick="switchView('view-menu')">Vissza</button>
+        <button class="menu-btn custom" style="margin-top: 20px;" onclick="initModule('custom')" data-i18n="cfg.next">Tovább a meccshez ➔</button>
+        <button class="btn-ctrl" style="width: 100%; background: var(--text); color: black; margin-top: 10px;" onclick="switchView('view-menu')" data-i18n="cfg.back">Vissza</button>
     </div>
 
     <div id="view-tracker" class="view-container hidden">
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-            <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="backToMenu()">🔙 Menü</button>
+            <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="backToMenu()" data-i18n="nav.menu">🔙 Menü</button>
             <h3 id="module-title" style="margin: 0; color: #888; flex-grow: 1; text-align: center;">MODUL</h3>
             <div style="display: flex; gap: 5px;">
-                <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="saveModuleProject()">💾 Projekt mentése</button>
-                <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="document.getElementById('module-upload').click()">📂 Betöltés</button>
+                <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="saveModuleProject()" data-i18n="tr.saveProj">💾 Projekt mentése</button>
+                <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="document.getElementById('module-upload').click()" data-i18n="tr.loadProj">📂 Betöltés</button>
                 <input type="file" id="module-upload" class="hidden" accept=".json" onchange="loadModuleProject(event)">
                 <button class="btn-ctrl" style="background: #ff0000;color: #ffffff; padding: 5px 10px;" onclick="fullReset()">RESET</button>
             </div>
@@ -362,17 +374,17 @@
 
         <div class="radio-group">
             <input type="radio" id="mode-live" name="match-mode" value="live" checked onchange="handleModeChange()">
-            <label for="mode-live">🔴 ÉLŐ</label>
+            <label for="mode-live" data-i18n="mode.live">🔴 ÉLŐ</label>
             <input type="radio" id="mode-post" name="match-mode" value="post" onchange="handleModeChange()">
-            <label for="mode-post">🎬 UTÓLAGOS</label>
+            <label for="mode-post" data-i18n="mode.post">🎬 UTÓLAGOS</label>
         </div>
 
         <button id="sync-toggle" class="hidden" onclick="toggleSyncPanel()">⚙ Videó / szinkron beállítások ▲</button>
         <div id="sync-container" class="sync-inputs hidden">
-            <div><label>1. félidő videó start</label><input type="text" id="sync-h1" value="00:00" onchange="saveSync()"></div>
-            <div><label>2. félidő videó start</label><input type="text" id="sync-h2" value="45:00" onchange="saveSync()"></div>
+            <div><label data-i18n="sync.h1">1. félidő videó start</label><input type="text" id="sync-h1" value="00:00" onchange="saveSync()"></div>
+            <div><label data-i18n="sync.h2">2. félidő videó start</label><input type="text" id="sync-h2" value="45:00" onchange="saveSync()"></div>
             <div>
-                <label>Lejátszási sebesség</label>
+                <label data-i18n="sync.speed">Lejátszási sebesség</label>
                 <select id="speedSelect" onchange="updateSpeed()">
                     <option value="1">1.0x</option>
                     <option value="1.25">1.25x</option>
@@ -382,10 +394,10 @@
                 </select>
             </div>
             <div style="grid-column: span 3;">
-                <label>Videó URL (YouTube link vagy közvetlen mp4/webm link)</label>
+                <label data-i18n="sync.url">Videó URL (YouTube link vagy közvetlen mp4/webm link)</label>
                 <div class="video-src-row">
                     <input type="text" id="video-url" value="" placeholder="https://www.youtube.com/watch?v=..." onchange="saveSync()" style="text-align: left;">
-                    <button class="btn-ctrl" style="background: var(--gray); padding: 6px 10px; font-size: 0.8em; white-space: nowrap;" onclick="document.getElementById('local-video').click()" title="Gépen lévő videófájl megnyitása">📁 Helyi videó</button>
+                    <button class="btn-ctrl" style="background: var(--gray); padding: 6px 10px; font-size: 0.8em; white-space: nowrap;" onclick="document.getElementById('local-video').click()" title="Gépen lévő videófájl megnyitása" data-i18n="sync.local" data-i18n-title="sync.localTitle">📁 Helyi videó</button>
                     <input type="file" id="local-video" class="hidden" accept="video/*" onchange="loadLocalVideo(event)">
                 </div>
                 <div id="local-video-info" class="hidden"></div>
@@ -393,18 +405,18 @@
         </div>
 
         <div id="stage">
-            <div id="stage-left" class="stage-side"><div class="side-title" style="color: var(--primary);">HAZAI</div><div id="stage-left-slot"></div></div>
+            <div id="stage-left" class="stage-side"><div class="side-title" style="color: var(--primary);" data-i18n="side.home">HAZAI</div><div id="stage-left-slot"></div></div>
 
             <div id="stage-center">
                 <div id="video-panel" class="hidden">
                     <div id="video-frame-wrap"></div>
-                    <div id="video-popped">📺 A videó külön ablakban fut.<br><button class="btn-ctrl" style="background: var(--gray); padding: 6px 12px; margin-top: 8px; font-size: 0.85em;" onclick="closeVideoPopup(true)">↩ Videó visszahozása ide</button></div>
+                    <div id="video-popped"><span data-i18n="vid.popped">📺 A videó külön ablakban fut.</span><br><button class="btn-ctrl" style="background: var(--gray); padding: 6px 12px; margin-top: 8px; font-size: 0.85em;" onclick="closeVideoPopup(true)" data-i18n="vid.bringBack">↩ Videó visszahozása ide</button></div>
                     <div class="video-toolbar">
-                        <button class="btn-ctrl" onclick="popOutVideo()" title="Videó megnyitása külön ablakban (pl. másik képernyőn)">⧉ Videó külön ablakban</button>
-                        <div class="size-group">Méret:
-                            <button class="btn-ctrl" data-size="s" onclick="setVideoSize('s')">Kicsi</button>
-                            <button class="btn-ctrl" data-size="m" onclick="setVideoSize('m')">Közepes</button>
-                            <button class="btn-ctrl" data-size="l" onclick="setVideoSize('l')">Nagy</button>
+                        <button class="btn-ctrl" onclick="popOutVideo()" title="Videó megnyitása külön ablakban (pl. másik képernyőn)" data-i18n="vid.popout" data-i18n-title="vid.popoutTitle">⧉ Videó külön ablakban</button>
+                        <div class="size-group"><span data-i18n="vid.size">Méret:</span>
+                            <button class="btn-ctrl" data-size="s" onclick="setVideoSize('s')" data-i18n="vid.s">Kicsi</button>
+                            <button class="btn-ctrl" data-size="m" onclick="setVideoSize('m')" data-i18n="vid.m">Közepes</button>
+                            <button class="btn-ctrl" data-size="l" onclick="setVideoSize('l')" data-i18n="vid.l">Nagy</button>
                         </div>
                     </div>
                     <div id="video-msg"></div>
@@ -414,19 +426,19 @@
                     <div id="timer" onclick="editTimeManual()">00:00</div>
                     <div id="match-clock-sub" class="hidden"></div>
                     <div id="seek-container" class="hidden" style="margin-bottom: 10px;">
-                        <button class="btn-ctrl" style="background: var(--gray); padding: 5px 15px;" onclick="seekTime(-5)">-5 mp (←)</button>
-                        <button class="btn-ctrl" style="background: var(--gray); padding: 5px 15px;" onclick="seekTime(5)">+5 mp (→)</button>
+                        <button class="btn-ctrl" style="background: var(--gray); padding: 5px 15px;" onclick="seekTime(-5)" data-i18n="tr.back5">-5 mp (←)</button>
+                        <button class="btn-ctrl" style="background: var(--gray); padding: 5px 15px;" onclick="seekTime(5)" data-i18n="tr.fwd5">+5 mp (→)</button>
                     </div>
                 </div>
 
                 <div class="timer-controls">
                     <button id="btn-start" class="btn-ctrl" style="background: var(--success); width: 160px;" onclick="toggleTimer()">START</button>
-                    <button id="btn-h2" class="btn-ctrl" style="background: var(--text);color: #000000;" onclick="startSecondHalf()">MÁSODIK FÉLIDŐ START (45:00)</button>
-                    <button id="btn-end" class="btn-ctrl" style="background: var(--text); color: #000000" onclick="endMatch()">MECCS VÉGE</button>
+                    <button id="btn-h2" class="btn-ctrl" style="background: var(--text);color: #000000;" onclick="startSecondHalf()" data-i18n="tr.h2">MÁSODIK FÉLIDŐ START (45:00)</button>
+                    <button id="btn-end" class="btn-ctrl" style="background: var(--text); color: #000000" onclick="endMatch()" data-i18n="tr.end">MECCS VÉGE</button>
                 </div>
             </div>
 
-            <div id="stage-right" class="stage-side"><div class="side-title" style="color: var(--secondary);">VENDÉG</div><div id="stage-right-slot"></div></div>
+            <div id="stage-right" class="stage-side"><div class="side-title" style="color: var(--secondary);" data-i18n="side.away">VENDÉG</div><div id="stage-right-slot"></div></div>
         </div>
 
         <div id="container-fieldtilt" class="grid-2 hidden"></div>
@@ -434,109 +446,109 @@
 
         <div id="container-ppda" class="hidden">
             <div class="grid-possession">
-                <div class="pos-box" id="box-home" onclick="setPossession('hazai')"><span class="hotkey-hint">1</span><h3>Hazai</h3><div id="time-home">00:00</div></div>
-                <div class="pos-box" id="box-out" onclick="setPossession('kint')"><span class="hotkey-hint">2</span><h3>Játékon Kívül</h3><div id="time-out">00:00</div></div>
-                <div class="pos-box" id="box-away" onclick="setPossession('vendeg')"><span class="hotkey-hint">3</span><h3>Vendég</h3><div id="time-away">00:00</div></div>
+                <div class="pos-box" id="box-home" onclick="setPossession('hazai')"><span class="hotkey-hint">1</span><h3 data-i18n="team.home">Hazai</h3><div id="time-home">00:00</div></div>
+                <div class="pos-box" id="box-out" onclick="setPossession('kint')"><span class="hotkey-hint">2</span><h3 data-i18n="ppda.out">Játékon Kívül</h3><div id="time-out">00:00</div></div>
+                <div class="pos-box" id="box-away" onclick="setPossession('vendeg')"><span class="hotkey-hint">3</span><h3 data-i18n="team.away">Vendég</h3><div id="time-away">00:00</div></div>
             </div>
             <div class="grid-2" id="ppda-pass-grid">
                 <div class="pass-col" id="ppda-col-home">
-                    <button class="action-btn" style="background: var(--primary); color: var(--text);" onclick="addPass('hazai')">Sikeres Passz <span class="hotkey-hint">Q</span></button>
-                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('hazai')">Szekvencia Vége <span class="hotkey-hint">A</span></button>
-                    <div style="font-size:0.9em;">Jelenlegi szekvencia: <strong id="seq-home" style="color:var(--warning)">0</strong></div>
+                    <button class="action-btn" style="background: var(--primary); color: var(--text);" onclick="addPass('hazai')"><span data-i18n="ppda.pass">Sikeres Passz</span> <span class="hotkey-hint">Q</span></button>
+                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('hazai')"><span data-i18n="ppda.seqEnd">Szekvencia Vége</span> <span class="hotkey-hint">A</span></button>
+                    <div style="font-size:0.9em;"><span data-i18n="ppda.curSeq">Jelenlegi szekvencia:</span> <strong id="seq-home" style="color:var(--warning)">0</strong></div>
                 </div>
                 <div class="pass-col" id="ppda-col-away">
-                    <button class="action-btn" style="background: var(--secondary);" onclick="addPass('vendeg')">Sikeres Passz <span class="hotkey-hint">E</span></button>
-                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('vendeg')">Szekvencia Vége <span class="hotkey-hint">D</span></button>
-                    <div style="font-size:0.9em;">Jelenlegi szekvencia: <strong id="seq-away" style="color:var(--warning)">0</strong></div>
+                    <button class="action-btn" style="background: var(--secondary);" onclick="addPass('vendeg')"><span data-i18n="ppda.pass">Sikeres Passz</span> <span class="hotkey-hint">E</span></button>
+                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('vendeg')"><span data-i18n="ppda.seqEnd">Szekvencia Vége</span> <span class="hotkey-hint">D</span></button>
+                    <div style="font-size:0.9em;"><span data-i18n="ppda.curSeq">Jelenlegi szekvencia:</span> <strong id="seq-away" style="color:var(--warning)">0</strong></div>
                 </div>
             </div>
         </div>
 
         <div class="monitor-panel">
             <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
-                <span>Legutóbbi események</span>
-                <button class="btn-ctrl" style="background: var(--text); color: black; padding: 5px 10px; font-size: 0.85em;" onclick="undoLastEvent()">↩ VISSZAVONÁS (Z)</button>
+                <span data-i18n="log.title">Legutóbbi események</span>
+                <button class="btn-ctrl" style="background: var(--text); color: black; padding: 5px 10px; font-size: 0.85em;" onclick="undoLastEvent()" data-i18n="log.undo">↩ VISSZAVONÁS (Z)</button>
             </h4>
             <ul id="log-list"></ul>
         </div>
 
         <div id="stats-panel" class="stats-panel hidden">
-            <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px; text-align: center;">📊 Mérkőzés Eredmények</h4>
+            <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px; text-align: center;" data-i18n="stats.title">📊 Mérkőzés Eredmények</h4>
             <div id="stats-content"></div>
         </div>
 
-        <button class="export-btn" onclick="exportData()">💾 ADATOK EXPORTÁLÁSA (CSV)</button>
+        <button class="export-btn" onclick="exportData()" data-i18n="tr.export">💾 ADATOK EXPORTÁLÁSA (CSV)</button>
     </div>
 
     <!-- ===================== POST-MATCH REPORT NÉZET ===================== -->
     <div id="view-report" class="view-container hidden">
         <div class="r-top">
-            <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="switchView('view-menu')">🔙 Menü</button>
+            <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="switchView('view-menu')" data-i18n="nav.menu">🔙 Menü</button>
             <h3>POST-MATCH REPORT</h3>
             <span style="width: 70px;"></span>
         </div>
 
-        <h3 class="section-title">1. MLSZ adatbank (automatikus kitöltés)</h3>
+        <h3 class="section-title" data-i18n="rep.s1">1. MLSZ adatbank (automatikus kitöltés)</h3>
         <div class="mlsz-row">
             <input type="text" id="mlszUrl" placeholder="https://adatbank.mlsz.hu/match/...">
-            <button class="btn-ctrl" style="background: var(--success); padding: 8px 14px;" onclick="mlszImport()">Adatok betöltése</button>
+            <button class="btn-ctrl" style="background: var(--success); padding: 8px 14px;" onclick="mlszImport()" data-i18n="rep.mlszLoad">Adatok betöltése</button>
         </div>
         <div id="mlsz-status"></div>
         <details id="mlsz-paste-box">
-            <summary>Kézi beillesztés – ha az automatikus betöltés nem sikerül</summary>
+            <summary data-i18n="rep.pasteSummary">Kézi beillesztés – ha az automatikus betöltés nem sikerül</summary>
             <ol>
-                <li>Nyisd meg az MLSZ adatbank mérkőzés oldalát a böngészőben.</li>
-                <li>Nyomd meg a <b>Ctrl+A</b>, majd a <b>Ctrl+C</b> billentyűket (minden kijelölése és másolása).</li>
-                <li>Kattints az alábbi mezőbe és nyomd meg a <b>Ctrl+V</b>-t – a mezők automatikusan kitöltődnek.</li>
+                <li data-i18n="rep.paste1">Nyisd meg az MLSZ adatbank mérkőzés oldalát a böngészőben.</li>
+                <li data-i18n-html="rep.paste2">Nyomd meg a <b>Ctrl+A</b>, majd a <b>Ctrl+C</b> billentyűket (minden kijelölése és másolása).</li>
+                <li data-i18n-html="rep.paste3">Kattints az alábbi mezőbe és nyomd meg a <b>Ctrl+V</b>-t – a mezők automatikusan kitöltődnek.</li>
             </ol>
-            <textarea id="mlszPaste" rows="3" style="width: 100%;" placeholder="Ide illeszd be az MLSZ oldal tartalmát (Ctrl+V)…"></textarea>
+            <textarea id="mlszPaste" rows="3" style="width: 100%;" placeholder="Ide illeszd be az MLSZ oldal tartalmát (Ctrl+V)…" data-i18n-ph="rep.pastePh"></textarea>
         </details>
 
-        <h3 class="section-title">2. Statisztikai adatok</h3>
+        <h3 class="section-title" data-i18n="rep.s2">2. Statisztikai adatok</h3>
         <div id="session-status"></div>
-        <p class="hint">Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és PPDA modul). Feltöltött CSV esetén a fájl az elsődleges.</p>
+        <p class="hint" data-i18n="rep.hint">Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és PPDA modul). Feltöltött CSV esetén a fájl az elsődleges.</p>
         <div class="r-grid">
             <div class="input-group">
-                <label>Alap Statisztika CSV (lövések, tám. passzok):</label>
+                <label data-i18n="rep.csvFt">Alap Statisztika CSV (lövések, tám. passzok):</label>
                 <input type="file" id="csvFile" accept=".csv">
             </div>
             <div class="input-group">
-                <label>Birtoklás és PPDA CSV (labdabirtoklás, passzok):</label>
+                <label data-i18n="rep.csvPp">Birtoklás és PPDA CSV (labdabirtoklás, passzok):</label>
                 <input type="file" id="csvPossession" accept=".csv">
             </div>
         </div>
 
-        <h3 class="section-title">3. Mérkőzés alapadatai</h3>
+        <h3 class="section-title" data-i18n="rep.s3">3. Mérkőzés alapadatai</h3>
         <div class="r-grid">
-            <div class="input-group"><label>Bajnokság / Forduló:</label><input type="text" id="championship" placeholder="Pl: NB II. – 12. forduló"></div>
-            <div class="input-group"><label>Dátum / Kezdés:</label><input type="text" id="matchDate" placeholder="Pl: 2026-03-13 17:00"></div>
-            <div class="input-group"><label>Helyszín:</label><input type="text" id="matchLocation" placeholder="Pl: Szeged, Városi Stadion"></div>
-            <div class="input-group"><label>Játékvezető:</label><input type="text" id="referee" placeholder="(nem kötelező)"></div>
+            <div class="input-group"><label data-i18n="rep.champ">Bajnokság / Forduló:</label><input type="text" id="championship" placeholder="Pl: NB II. – 12. forduló" data-i18n-ph="rep.champPh"></div>
+            <div class="input-group"><label data-i18n="rep.date">Dátum / Kezdés:</label><input type="text" id="matchDate" placeholder="Pl: 2026-03-13 17:00" data-i18n-ph="rep.datePh"></div>
+            <div class="input-group"><label data-i18n="rep.venue">Helyszín:</label><input type="text" id="matchLocation" placeholder="Pl: Szeged, Városi Stadion" data-i18n-ph="rep.venuePh"></div>
+            <div class="input-group"><label data-i18n="rep.ref">Játékvezető:</label><input type="text" id="referee" placeholder="(nem kötelező)" data-i18n-ph="rep.refPh"></div>
         </div>
 
-        <h3 class="section-title">4. Csapatok és eredmény</h3>
+        <h3 class="section-title" data-i18n="rep.s4">4. Csapatok és eredmény</h3>
         <div class="r-grid">
-            <div class="input-group"><label>Hazai csapat neve:</label><input type="text" id="homeName" value="HAZAI FC"></div>
-            <div class="input-group"><label>Vendég csapat neve:</label><input type="text" id="awayName" value="VENDÉG FC"></div>
+            <div class="input-group"><label data-i18n="rep.homeName">Hazai csapat neve:</label><input type="text" id="homeName" value="HAZAI FC"></div>
+            <div class="input-group"><label data-i18n="rep.awayName">Vendég csapat neve:</label><input type="text" id="awayName" value="VENDÉG FC"></div>
             <div class="input-group">
-                <label>Hazai címer (kép):</label>
+                <label data-i18n="rep.homeLogo">Hazai címer (kép):</label>
                 <input type="file" id="homeLogo" accept="image/*" onchange="previewLogo('homeLogo','homeLogoPrev')">
                 <img id="homeLogoPrev" class="logo-prev hidden" alt="">
             </div>
             <div class="input-group">
-                <label>Vendég címer (kép):</label>
+                <label data-i18n="rep.awayLogo">Vendég címer (kép):</label>
                 <input type="file" id="awayLogo" accept="image/*" onchange="previewLogo('awayLogo','awayLogoPrev')">
                 <img id="awayLogoPrev" class="logo-prev hidden" alt="">
             </div>
-            <div class="input-group"><label>Végeredmény (pl. 2 - 1):</label><input type="text" id="ftScoreIn" placeholder="üresen: a kódolt gólokból"></div>
-            <div class="input-group"><label>Félidei eredmény (pl. 1 - 1):</label><input type="text" id="htScoreIn" placeholder="üresen: a kódolt gólokból"></div>
-            <div class="input-group"><label>Hazai gólszerzők (soronként):</label><textarea id="homeScorers" rows="3" placeholder="Pl: Kiss Péter 23'"></textarea></div>
-            <div class="input-group"><label>Vendég gólszerzők (soronként):</label><textarea id="awayScorers" rows="3" placeholder="Pl: Nagy Ádám 67'"></textarea></div>
+            <div class="input-group"><label data-i18n="rep.ft">Végeredmény (pl. 2 - 1):</label><input type="text" id="ftScoreIn" placeholder="üresen: a kódolt gólokból" data-i18n-ph="rep.scorePh"></div>
+            <div class="input-group"><label data-i18n="rep.ht">Félidei eredmény (pl. 1 - 1):</label><input type="text" id="htScoreIn" placeholder="üresen: a kódolt gólokból" data-i18n-ph="rep.scorePh"></div>
+            <div class="input-group"><label data-i18n="rep.homeScorers">Hazai gólszerzők (soronként):</label><textarea id="homeScorers" rows="3" placeholder="Pl: Kiss Péter 23'" data-i18n-ph="rep.homeScorersPh"></textarea></div>
+            <div class="input-group"><label data-i18n="rep.awayScorers">Vendég gólszerzők (soronként):</label><textarea id="awayScorers" rows="3" placeholder="Pl: Nagy Ádám 67'" data-i18n-ph="rep.awayScorersPh"></textarea></div>
         </div>
 
         <div class="r-buttons">
-            <button class="btn-ctrl" style="background: var(--gray);" onclick="generateReport(false)">👁 Előnézet</button>
-            <button class="btn-ctrl" style="background: var(--primary);" onclick="generateReport(true)">Jelentés elkészítése &amp; mentés PDF-be</button>
+            <button class="btn-ctrl" style="background: var(--gray);" onclick="generateReport(false)" data-i18n="rep.preview">👁 Előnézet</button>
+            <button class="btn-ctrl" style="background: var(--primary);" onclick="generateReport(true)" data-i18n="rep.make">Jelentés elkészítése &amp; mentés PDF-be</button>
         </div>
         <div id="report-warn"></div>
         <div id="report-error"></div>
@@ -548,15 +560,15 @@
 
             <div class="report-header">
                 <div class="team-block">
-                    <img id="renderHomeLogo" class="team-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Hazai">
+                    <img id="renderHomeLogo" class="team-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
                     <div class="team-name" id="renderHomeName">Hazai</div>
                 </div>
                 <div class="score-block">
                     <div class="ft-score" id="renderFtScore">0 - 0</div>
-                    <div class="ht-score">FÉLIDŐ: <span id="renderHtScore">0 - 0</span></div>
+                    <div class="ht-score"><span data-i18n="pdf.ht">FÉLIDŐ:</span> <span id="renderHtScore">0 - 0</span></div>
                 </div>
                 <div class="team-block">
-                    <img id="renderAwayLogo" class="team-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Vendég">
+                    <img id="renderAwayLogo" class="team-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
                     <div class="team-name" id="renderAwayName">Vendég</div>
                 </div>
             </div>
@@ -565,32 +577,32 @@
                 <div class="scorers-away" id="renderAwayScorers"></div>
             </div>
 
-            <div class="stat-section-title">Mérkőzés Statisztika <br> <span style="font-size: 0.6em; color: #888;">Összesen (I. Félidő)</span></div>
+            <div class="stat-section-title"><span data-i18n="pdf.statTitle">Mérkőzés Statisztika</span> <br> <span style="font-size: 0.6em; color: #888;" data-i18n="pdf.statSub">Összesen (I. Félidő)</span></div>
             <div id="bar-stats-container"></div>
 
             <div class="ppda-container" id="ppdaBlock">
                 <div class="ppda-box">
-                    <div class="ppda-title">Hazai PPDA</div>
+                    <div class="ppda-title" data-i18n="pdf.homePPDA">Hazai PPDA</div>
                     <div class="ppda-val home" id="renderHomePPDA">-</div>
                 </div>
                 <div class="ppda-box">
-                    <div class="ppda-title">Vendég PPDA</div>
+                    <div class="ppda-title" data-i18n="pdf.awayPPDA">Vendég PPDA</div>
                     <div class="ppda-val away" id="renderAwayPPDA">-</div>
                 </div>
                 <div class="ppda-box">
-                    <div class="ppda-title">Hazai Leg. Passz Szekvencia</div>
+                    <div class="ppda-title" data-i18n="pdf.homeMaxSeq">Hazai Leg. Passz Szekvencia</div>
                     <div class="ppda-val home" id="renderHomeMaxSeq">-</div>
                 </div>
                 <div class="ppda-box">
-                    <div class="ppda-title">Vendég Leg. Passz Szekvencia</div>
+                    <div class="ppda-title" data-i18n="pdf.awayMaxSeq">Vendég Leg. Passz Szekvencia</div>
                     <div class="ppda-val away" id="renderAwayMaxSeq">-</div>
                 </div>
             </div>
         </div>
 
         <div class="pdf-page" id="page2">
-            <div class="chart-title">Területi Dominancia (Field Tilt)</div>
-            <div class="chart-subtitle">10 perces mozgó átlag. Pozitív tartomány = Hazai fölény, Negatív tartomány = Vendég fölény.</div>
+            <div class="chart-title" data-i18n="pdf.chartTitle">Területi Dominancia (Field Tilt)</div>
+            <div class="chart-subtitle" data-i18n="pdf.chartSub">10 perces mozgó átlag. Pozitív tartomány = Hazai fölény, Negatív tartomány = Vendég fölény.</div>
             <div class="chart-container">
                 <canvas id="fieldTiltChart"></canvas>
             </div>
@@ -600,6 +612,472 @@
     <script>
         const PIN = "1234";
         const $ = (id) => document.getElementById(id);
+
+        /* =====================================================================
+           NYELV / LANGUAGE (HU – EN)
+           A tárolt adatok (eseménynevek, csapat-azonosítók, CSV) nyelvtől
+           függetlenül magyarul maradnak – csak a megjelenítés fordítódik.
+           ===================================================================== */
+        const I18N = {
+            hu: {
+                'menu.title': 'Modul kiválasztása',
+                'menu.ft': '⚽ Alap statisztika (Field Tilt)',
+                'menu.ppda': '📊 Labdabirtoklás (PPDA)',
+                'menu.custom': '⚙️ Egyedi Kódoló Panel',
+                'menu.report': '📄 Post-match report generálása',
+                'cfg.title': 'Egyedi Címkék Beállítása',
+                'cfg.namePh': 'Esemény neve (pl. Lövés)',
+                'cfg.keyPh': 'Gomb (pl. A)',
+                'cfg.add': 'Hozzáad',
+                'cfg.save': 'Mentés fájlba',
+                'cfg.load': 'Betöltés fájlból',
+                'cfg.next': 'Tovább a meccshez ➔',
+                'cfg.back': 'Vissza',
+                'team.home': 'Hazai',
+                'team.away': 'Vendég',
+                'team.system': 'Rendszer',
+                'team.out': 'Kint',
+                'nav.menu': '🔙 Menü',
+                'tr.saveProj': '💾 Projekt mentése',
+                'tr.loadProj': '📂 Betöltés',
+                'mode.live': '🔴 ÉLŐ',
+                'mode.post': '🎬 UTÓLAGOS',
+                'sync.toggle': '⚙ Videó / szinkron beállítások',
+                'sync.h1': '1. félidő videó start',
+                'sync.h2': '2. félidő videó start',
+                'sync.speed': 'Lejátszási sebesség',
+                'sync.url': 'Videó URL (YouTube link vagy közvetlen mp4/webm link)',
+                'sync.local': '📁 Helyi videó',
+                'sync.localTitle': 'Gépen lévő videófájl megnyitása',
+                'side.home': 'HAZAI',
+                'side.away': 'VENDÉG',
+                'vid.popped': '📺 A videó külön ablakban fut.',
+                'vid.bringBack': '↩ Videó visszahozása ide',
+                'vid.popout': '⧉ Videó külön ablakban',
+                'vid.popoutTitle': 'Videó megnyitása külön ablakban (pl. másik képernyőn)',
+                'vid.size': 'Méret:',
+                'vid.s': 'Kicsi',
+                'vid.m': 'Közepes',
+                'vid.l': 'Nagy',
+                'tr.back5': '-5 mp (←)',
+                'tr.fwd5': '+5 mp (→)',
+                'tr.start': 'START',
+                'tr.pause': 'SZÜNET',
+                'tr.liveRunning': 'ÉLŐ - FUT...',
+                'tr.h2': 'MÁSODIK FÉLIDŐ START (45:00)',
+                'tr.end': 'MECCS VÉGE',
+                'ppda.out': 'Játékon Kívül',
+                'ppda.pass': 'Sikeres Passz',
+                'ppda.seqEnd': 'Szekvencia Vége',
+                'ppda.curSeq': 'Jelenlegi szekvencia:',
+                'log.title': 'Legutóbbi események',
+                'log.undo': '↩ VISSZAVONÁS (Z)',
+                'log.jump': 'Ugrás erre a pontra a videóban',
+                'stats.title': '📊 Mérkőzés Eredmények',
+                'stats.poss': 'Birtoklás:',
+                'stats.passes': 'Passz:',
+                'stats.avgSeq': 'Átlag szekv.:',
+                'stats.maxSeq': 'Max szekv.:',
+                'stats.ppda': 'PPDA:',
+                'tr.export': '💾 ADATOK EXPORTÁLÁSA (CSV)',
+                'mod.fieldtilt': 'MECCS ESEMÉNYEK',
+                'mod.ppda': 'PPDA & BIRTOKLÁS',
+                'mod.custom': 'EGYEDI',
+                'clock.match': 'Meccsidő',
+                'clock.h1': '1. félidő',
+                'clock.h2': '2. félidő',
+                'clock.beforeH2': ' · ⚠ a videó a 2. félidő kezdete előtt jár',
+                'clock.paused': ' · SZÜNET',
+                'detail.passes': '{n} passz',
+                'msg.addTag': 'Adj hozzá legalább egy címkét!',
+                'msg.continueSaved': 'Szeretnéd folytatni az elmentett munkameneteket?',
+                'msg.tagRequired': 'Név és gomb kötelező!',
+                'msg.zReserved': "A 'Z' billentyű foglalt a visszavonáshoz!",
+                'msg.badFile': 'Hibás fájl!',
+                'msg.wrongModule': 'Hiba: Ez a fájl a(z) {a} modulhoz készült, de te most a(z) {b} modulban vagy!',
+                'msg.confirmLoad': 'Biztosan betöltöd a(z) {m} modul korábbi mentését? Ez felülírja a jelenlegi adataidat ebben a modulban!',
+                'msg.loaded': 'Modul adatai sikeresen betöltve! A kódolás Utólagos módban folytatható.',
+                'msg.badProject': 'Hibás vagy érvénytelen projekt fájl!',
+                'msg.modeSwitch': 'Biztosan módot váltasz? Ez törli a(z) {m} modul minden adatát! Kód: {pin}',
+                'msg.liveNoStop': 'Élő módban az óra nem állítható meg!',
+                'msg.endMatch': 'Biztosan befejezed a kódolást? Az óra leáll és indul az exportálás.',
+                'msg.startH2': 'Biztosan elindítod a második félidőt ebben a modulban? Az óra 45:00-ra ugrik.',
+                'msg.liveNoEdit': 'Élő módban kézi időállítás nem lehetséges!',
+                'msg.videoTime': 'Videó lejátszó ideje (pp:mp):',
+                'msg.reset': 'Biztosan törlöd a(z) {m} modul minden adatát? Kód: {pin}',
+                'msg.noData': 'Nincs rögzített adat ebben a modulban!',
+                'msg.homeName': 'Hazai csapat neve:',
+                'msg.awayName': 'Vendég csapat neve:',
+                'msg.ageGroup': 'Korosztály (pl. U19):',
+                'msg.matchDate': 'Meccs dátuma:',
+                'exp.defHome': 'Hazai',
+                'exp.defAway': 'Vendeg',
+                'msg.popupBlocked': 'A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ennél az oldalnál, majd próbáld újra.',
+                'vid.ytApiFail': 'A YouTube lejátszó nem töltődött be (nincs internetkapcsolat?).',
+                'vid.ytLoading': 'YouTube lejátszó betöltése…',
+                'vid.loading': 'Videó betöltése…',
+                'vid.fileHint': 'Ha a videó helyén „Error 153” hiba jelenik meg: a YouTube nem enged lejátszást helyben megnyitott (file://) oldalról. Ilyenkor használd a „Helyi videó” gombot letöltött videóval, vagy nyisd meg az oldalt webszerverről.',
+                'vid.err2': 'Hibás YouTube link (érvénytelen videóazonosító).',
+                'vid.err100': 'A videó nem található, vagy privát.',
+                'vid.err150': 'A videó tulajdonosa nem engedélyezi a beágyazott lejátszást. Töltsd le a videót és használd a „Helyi videó” gombot.',
+                'vid.err153': 'A YouTube nem engedi a lejátszást, mert az oldal fájlként (file://) van megnyitva.\nMegoldás: használd a „Helyi videó” gombot letöltött videóval, vagy nyisd meg az oldalt webszerverről.',
+                'vid.errOther': 'A YouTube videó nem játszható le (hibakód: {c}).',
+                'vid.fallback': 'Addig az óra a videótól függetlenül, a régi módon működik.',
+                'vid.h5Error': 'Ez a videó nem játszható le beágyazva. Támogatott: YouTube link, közvetlen videófájl link (mp4/webm), vagy helyi videófájl („Helyi videó” gomb).',
+                'vid.localInfo': '🎬 Helyi fájl: {n} (a CSV linkekhez továbbra is a fenti URL kerül)',
+                'vid.localRemove': '✕ eltávolítás',
+                'pop.title': 'Videó – Football Tracker',
+                'pop.hint': 'A gyorsbillentyűk ebben az ablakban is működnek',
+                'rep.s1': '1. MLSZ adatbank (automatikus kitöltés)',
+                'rep.mlszLoad': 'Adatok betöltése',
+                'rep.pasteSummary': 'Kézi beillesztés – ha az automatikus betöltés nem sikerül',
+                'rep.paste1': 'Nyisd meg az MLSZ adatbank mérkőzés oldalát a böngészőben.',
+                'rep.paste2': 'Nyomd meg a <b>Ctrl+A</b>, majd a <b>Ctrl+C</b> billentyűket (minden kijelölése és másolása).',
+                'rep.paste3': 'Kattints az alábbi mezőbe és nyomd meg a <b>Ctrl+V</b>-t – a mezők automatikusan kitöltődnek.',
+                'rep.pastePh': 'Ide illeszd be az MLSZ oldal tartalmát (Ctrl+V)…',
+                'rep.s2': '2. Statisztikai adatok',
+                'rep.hint': 'Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és PPDA modul). Feltöltött CSV esetén a fájl az elsődleges.',
+                'rep.csvFt': 'Alap Statisztika CSV (lövések, tám. passzok):',
+                'rep.csvPp': 'Birtoklás és PPDA CSV (labdabirtoklás, passzok):',
+                'rep.s3': '3. Mérkőzés alapadatai',
+                'rep.champ': 'Bajnokság / Forduló:',
+                'rep.champPh': 'Pl: NB II. – 12. forduló',
+                'rep.date': 'Dátum / Kezdés:',
+                'rep.datePh': 'Pl: 2026-03-13 17:00',
+                'rep.venue': 'Helyszín:',
+                'rep.venuePh': 'Pl: Szeged, Városi Stadion',
+                'rep.ref': 'Játékvezető:',
+                'rep.refPh': '(nem kötelező)',
+                'rep.s4': '4. Csapatok és eredmény',
+                'rep.homeName': 'Hazai csapat neve:',
+                'rep.awayName': 'Vendég csapat neve:',
+                'rep.homeLogo': 'Hazai címer (kép):',
+                'rep.awayLogo': 'Vendég címer (kép):',
+                'rep.ft': 'Végeredmény (pl. 2 - 1):',
+                'rep.ht': 'Félidei eredmény (pl. 1 - 1):',
+                'rep.scorePh': 'üresen: a kódolt gólokból',
+                'rep.homeScorers': 'Hazai gólszerzők (soronként):',
+                'rep.homeScorersPh': "Pl: Kiss Péter 23'",
+                'rep.awayScorers': 'Vendég gólszerzők (soronként):',
+                'rep.awayScorersPh': "Pl: Nagy Ádám 67'",
+                'rep.preview': '👁 Előnézet',
+                'rep.make': 'Jelentés elkészítése & mentés PDF-be',
+                'rep.defHome': 'HAZAI FC',
+                'rep.defAway': 'VENDÉG FC',
+                'rep.loadSaved': 'Van elmentett kódolási munkamenet. Betöltsem, hogy a report abból készüljön?',
+                'rep.session': 'Jelenlegi munkamenet: Alap statisztika – {ft} esemény · PPDA – {pp} esemény',
+                'rep.errPrefix': '🚨 HIBA:',
+                'rep.readFail': 'Nem sikerült beolvasni a fájlt: {n}',
+                'rep.chartFail': 'A grafikonrajzoló (Chart.js) nem töltődött be – nincs internetkapcsolat?',
+                'rep.chartSkipped': ' A grafikon kimarad a jelentésből.',
+                'rep.noFtEvents': 'Az Alap statisztika CSV-ben nem találtam eseményt.',
+                'rep.noData': 'Nincs statisztikai adat. Tölts fel CSV-t, vagy kódold le a meccset az Alap statisztika / PPDA modulban.',
+                'rep.ppdaSideWarn': 'Figyelem: a PPDA CSV egyes soraiban nem ismerhető fel a csapat. Írd be a csapatneveket pontosan úgy, ahogy exportáláskor megadtad, vagy exportáld újra a fájlt ezzel a verzióval.',
+                'rep.refPrefix': 'Játékvezető: ',
+                'pdf.ht': 'FÉLIDŐ:',
+                'pdf.statTitle': 'Mérkőzés Statisztika',
+                'pdf.statSub': 'Összesen (I. Félidő)',
+                'pdf.homePPDA': 'Hazai PPDA',
+                'pdf.awayPPDA': 'Vendég PPDA',
+                'pdf.homeMaxSeq': 'Hazai Leg. Passz Szekvencia',
+                'pdf.awayMaxSeq': 'Vendég Leg. Passz Szekvencia',
+                'pdf.chartTitle': 'Területi Dominancia (Field Tilt)',
+                'pdf.chartSub': '10 perces mozgó átlag. Pozitív tartomány = Hazai fölény, Negatív tartomány = Vendég fölény.',
+                'pdf.shots': 'Kapura lövés',
+                'pdf.corners': 'Szöglet',
+                'pdf.fouls': 'Szabálytalanság',
+                'pdf.offsides': 'Les',
+                'pdf.passes': 'Passzok száma',
+                'pdf.poss': 'LABDABIRTOKLÁS (%)',
+                'pdf.tilt': 'FIELD TILT (%)',
+                'pdf.defHome': 'HAZAI',
+                'pdf.defAway': 'VENDÉG',
+                'chart.dominance': 'Területi Dominancia',
+                'chart.homeGoal': 'Hazai Gól',
+                'chart.awayGoal': 'Vendég Gól',
+                'chart.balance': 'EGYENSÚLY (0)',
+                'chart.homeTick': '% (HAZAI)',
+                'chart.awayTick': '% (VENDÉG)',
+                'chart.h1': '1. FÉLIDŐ',
+                'chart.end': 'VÉGE',
+                'chart.minutes': 'Mérkőzés percei',
+                'mlsz.enterUrl': 'Add meg az MLSZ adatbank mérkőzés linkjét.',
+                'mlsz.notMlsz': 'Ez nem MLSZ adatbank link (adatbank.mlsz.hu/match/...).',
+                'mlsz.loading': 'Betöltés…',
+                'mlsz.fetchFail': 'Az MLSZ oldalt nem sikerült automatikusan letölteni (a böngésző biztonsági okból tiltja más oldalak közvetlen olvasását).',
+                'mlsz.noMatch': 'Az oldalon nem találtam mérkőzésadatokat. Biztosan egy mérkőzés oldal linkje?',
+                'mlsz.usePaste': 'Használd a lenti „Kézi beillesztés” lehetőséget – 10 másodperc az egész.',
+                'mlsz.pasteFail': 'A beillesztett tartalomban nem találtam mérkőzésadatokat. Az MLSZ mérkőzés oldalán nyomj Ctrl+A, Ctrl+C-t, majd illeszd be újra.',
+                'mlsz.filled': 'Kitöltve: {list}. Ellenőrizd az adatokat lent.',
+                'mlsz.f.date': 'dátum', 'mlsz.f.venue': 'helyszín', 'mlsz.f.ref': 'játékvezető', 'mlsz.f.teams': 'csapatok',
+                'mlsz.f.score': 'eredmény', 'mlsz.f.goals': '{n} gól', 'mlsz.f.crests': 'címerek',
+                'mlsz.ownGoal': '(öngól)'
+            },
+            en: {
+                'menu.title': 'Select module',
+                'menu.ft': '⚽ Basic stats (Field Tilt)',
+                'menu.ppda': '📊 Possession (PPDA)',
+                'menu.custom': '⚙️ Custom Coding Panel',
+                'menu.report': '📄 Generate post-match report',
+                'cfg.title': 'Custom Tag Setup',
+                'cfg.namePh': 'Event name (e.g. Shot)',
+                'cfg.keyPh': 'Key (e.g. A)',
+                'cfg.add': 'Add',
+                'cfg.save': 'Save to file',
+                'cfg.load': 'Load from file',
+                'cfg.next': 'Continue to match ➔',
+                'cfg.back': 'Back',
+                'team.home': 'Home',
+                'team.away': 'Away',
+                'team.system': 'System',
+                'team.out': 'Out',
+                'nav.menu': '🔙 Menu',
+                'tr.saveProj': '💾 Save project',
+                'tr.loadProj': '📂 Load',
+                'mode.live': '🔴 LIVE',
+                'mode.post': '🎬 POST-MATCH',
+                'sync.toggle': '⚙ Video / sync settings',
+                'sync.h1': '1st half video start',
+                'sync.h2': '2nd half video start',
+                'sync.speed': 'Playback speed',
+                'sync.url': 'Video URL (YouTube link or direct mp4/webm link)',
+                'sync.local': '📁 Local video',
+                'sync.localTitle': 'Open a video file from this computer',
+                'side.home': 'HOME',
+                'side.away': 'AWAY',
+                'vid.popped': '📺 The video is playing in a separate window.',
+                'vid.bringBack': '↩ Bring video back here',
+                'vid.popout': '⧉ Video in separate window',
+                'vid.popoutTitle': 'Open the video in a separate window (e.g. on another screen)',
+                'vid.size': 'Size:',
+                'vid.s': 'Small',
+                'vid.m': 'Medium',
+                'vid.l': 'Large',
+                'tr.back5': '-5 s (←)',
+                'tr.fwd5': '+5 s (→)',
+                'tr.start': 'START',
+                'tr.pause': 'PAUSE',
+                'tr.liveRunning': 'LIVE - RUNNING...',
+                'tr.h2': 'START 2ND HALF (45:00)',
+                'tr.end': 'END MATCH',
+                'ppda.out': 'Out of Play',
+                'ppda.pass': 'Successful Pass',
+                'ppda.seqEnd': 'End Sequence',
+                'ppda.curSeq': 'Current sequence:',
+                'log.title': 'Recent events',
+                'log.undo': '↩ UNDO (Z)',
+                'log.jump': 'Jump to this point in the video',
+                'stats.title': '📊 Match Results',
+                'stats.poss': 'Possession:',
+                'stats.passes': 'Passes:',
+                'stats.avgSeq': 'Avg. seq.:',
+                'stats.maxSeq': 'Max seq.:',
+                'stats.ppda': 'PPDA:',
+                'tr.export': '💾 EXPORT DATA (CSV)',
+                'mod.fieldtilt': 'MATCH EVENTS',
+                'mod.ppda': 'PPDA & POSSESSION',
+                'mod.custom': 'CUSTOM',
+                'clock.match': 'Match time',
+                'clock.h1': '1st half',
+                'clock.h2': '2nd half',
+                'clock.beforeH2': ' · ⚠ the video is before the start of the 2nd half',
+                'clock.paused': ' · PAUSED',
+                'detail.passes': '{n} passes',
+                'msg.addTag': 'Add at least one tag!',
+                'msg.continueSaved': 'Do you want to continue your saved sessions?',
+                'msg.tagRequired': 'Name and key are required!',
+                'msg.zReserved': "The 'Z' key is reserved for undo!",
+                'msg.badFile': 'Invalid file!',
+                'msg.wrongModule': 'Error: this file was made for the {a} module, but you are in the {b} module!',
+                'msg.confirmLoad': 'Load the saved {m} module project? This overwrites your current data in this module!',
+                'msg.loaded': 'Module data loaded! Coding continues in Post-match mode.',
+                'msg.badProject': 'Invalid project file!',
+                'msg.modeSwitch': 'Switch mode? This deletes all data in the {m} module! Code: {pin}',
+                'msg.liveNoStop': 'The clock cannot be stopped in Live mode!',
+                'msg.endMatch': 'Finish coding? The clock stops and the export starts.',
+                'msg.startH2': 'Start the second half in this module? The clock jumps to 45:00.',
+                'msg.liveNoEdit': 'Manual time setting is not available in Live mode!',
+                'msg.videoTime': 'Video player time (mm:ss):',
+                'msg.reset': 'Delete all data in the {m} module? Code: {pin}',
+                'msg.noData': 'No data recorded in this module!',
+                'msg.homeName': 'Home team name:',
+                'msg.awayName': 'Away team name:',
+                'msg.ageGroup': 'Age group (e.g. U19):',
+                'msg.matchDate': 'Match date:',
+                'exp.defHome': 'Home',
+                'exp.defAway': 'Away',
+                'msg.popupBlocked': 'The browser blocked the new window. Allow pop-ups for this page and try again.',
+                'vid.ytApiFail': 'The YouTube player failed to load (no internet connection?).',
+                'vid.ytLoading': 'Loading YouTube player…',
+                'vid.loading': 'Loading video…',
+                'vid.fileHint': 'If "Error 153" appears in place of the video: YouTube does not allow playback from a page opened as a local file (file://). Use the "Local video" button with a downloaded video, or open the page from a web server.',
+                'vid.err2': 'Invalid YouTube link (bad video ID).',
+                'vid.err100': 'The video was not found or is private.',
+                'vid.err150': 'The video owner does not allow embedded playback. Download the video and use the "Local video" button.',
+                'vid.err153': 'YouTube does not allow playback because the page is opened as a local file (file://).\nFix: use the "Local video" button with a downloaded video, or open the page from a web server.',
+                'vid.errOther': 'The YouTube video cannot be played (error code: {c}).',
+                'vid.fallback': 'Until then the clock works independently of the video, as before.',
+                'vid.h5Error': 'This video cannot be played embedded. Supported: YouTube link, direct video file link (mp4/webm), or a local video file ("Local video" button).',
+                'vid.localInfo': '🎬 Local file: {n} (CSV links still use the URL above)',
+                'vid.localRemove': '✕ remove',
+                'pop.title': 'Video – Football Tracker',
+                'pop.hint': 'Hotkeys work in this window too',
+                'rep.s1': '1. MLSZ database (auto-fill)',
+                'rep.mlszLoad': 'Load data',
+                'rep.pasteSummary': 'Manual paste – if automatic loading fails',
+                'rep.paste1': 'Open the match page of the MLSZ database in your browser.',
+                'rep.paste2': 'Press <b>Ctrl+A</b>, then <b>Ctrl+C</b> (select all and copy).',
+                'rep.paste3': 'Click into the box below and press <b>Ctrl+V</b> – the fields fill in automatically.',
+                'rep.pastePh': 'Paste the MLSZ page content here (Ctrl+V)…',
+                'rep.s2': '2. Statistics data',
+                'rep.hint': 'If you do not upload a file, the current session data is used (Basic stats and PPDA module). An uploaded CSV takes priority.',
+                'rep.csvFt': 'Basic stats CSV (shots, final third passes):',
+                'rep.csvPp': 'Possession & PPDA CSV (possession, passes):',
+                'rep.s3': '3. Match details',
+                'rep.champ': 'Competition / Round:',
+                'rep.champPh': 'E.g. NB II – Round 12',
+                'rep.date': 'Date / Kick-off:',
+                'rep.datePh': 'E.g. 2026-03-13 17:00',
+                'rep.venue': 'Venue:',
+                'rep.venuePh': 'E.g. Szeged, City Stadium',
+                'rep.ref': 'Referee:',
+                'rep.refPh': '(optional)',
+                'rep.s4': '4. Teams and result',
+                'rep.homeName': 'Home team name:',
+                'rep.awayName': 'Away team name:',
+                'rep.homeLogo': 'Home crest (image):',
+                'rep.awayLogo': 'Away crest (image):',
+                'rep.ft': 'Final score (e.g. 2 - 1):',
+                'rep.ht': 'Half-time score (e.g. 1 - 1):',
+                'rep.scorePh': 'empty: from coded goals',
+                'rep.homeScorers': 'Home scorers (one per line):',
+                'rep.homeScorersPh': "E.g. John Smith 23'",
+                'rep.awayScorers': 'Away scorers (one per line):',
+                'rep.awayScorersPh': "E.g. Tom Brown 67'",
+                'rep.preview': '👁 Preview',
+                'rep.make': 'Create report & save as PDF',
+                'rep.defHome': 'HOME FC',
+                'rep.defAway': 'AWAY FC',
+                'rep.loadSaved': 'There is a saved coding session. Load it so the report is built from it?',
+                'rep.session': 'Current session: Basic stats – {ft} events · PPDA – {pp} events',
+                'rep.errPrefix': '🚨 ERROR:',
+                'rep.readFail': 'Could not read the file: {n}',
+                'rep.chartFail': 'The chart library (Chart.js) failed to load – no internet connection?',
+                'rep.chartSkipped': ' The chart is left out of the report.',
+                'rep.noFtEvents': 'No events found in the Basic stats CSV.',
+                'rep.noData': 'No statistics data. Upload a CSV, or code the match in the Basic stats / PPDA module.',
+                'rep.ppdaSideWarn': 'Warning: the team cannot be recognised in some rows of the PPDA CSV. Enter the team names exactly as at export, or export the file again with this version.',
+                'rep.refPrefix': 'Referee: ',
+                'pdf.ht': 'HALF-TIME:',
+                'pdf.statTitle': 'Match Statistics',
+                'pdf.statSub': 'Total (1st half)',
+                'pdf.homePPDA': 'Home PPDA',
+                'pdf.awayPPDA': 'Away PPDA',
+                'pdf.homeMaxSeq': 'Home Longest Pass Sequence',
+                'pdf.awayMaxSeq': 'Away Longest Pass Sequence',
+                'pdf.chartTitle': 'Territorial Dominance (Field Tilt)',
+                'pdf.chartSub': '10-minute moving average. Positive = Home dominance, Negative = Away dominance.',
+                'pdf.shots': 'Shots on target',
+                'pdf.corners': 'Corners',
+                'pdf.fouls': 'Fouls',
+                'pdf.offsides': 'Offsides',
+                'pdf.passes': 'Passes',
+                'pdf.poss': 'POSSESSION (%)',
+                'pdf.tilt': 'FIELD TILT (%)',
+                'pdf.defHome': 'HOME',
+                'pdf.defAway': 'AWAY',
+                'chart.dominance': 'Territorial dominance',
+                'chart.homeGoal': 'Home goal',
+                'chart.awayGoal': 'Away goal',
+                'chart.balance': 'BALANCE (0)',
+                'chart.homeTick': '% (HOME)',
+                'chart.awayTick': '% (AWAY)',
+                'chart.h1': '1ST HALF',
+                'chart.end': 'END',
+                'chart.minutes': 'Match minutes',
+                'mlsz.enterUrl': 'Enter the MLSZ database match link.',
+                'mlsz.notMlsz': 'This is not an MLSZ database link (adatbank.mlsz.hu/match/...).',
+                'mlsz.loading': 'Loading…',
+                'mlsz.fetchFail': 'The MLSZ page could not be downloaded automatically (the browser blocks reading other sites directly for security reasons).',
+                'mlsz.noMatch': 'No match data found on the page. Is this a match page link?',
+                'mlsz.usePaste': 'Use the "Manual paste" option below – it takes 10 seconds.',
+                'mlsz.pasteFail': 'No match data found in the pasted content. On the MLSZ match page press Ctrl+A, Ctrl+C, then paste again.',
+                'mlsz.filled': 'Filled in: {list}. Check the data below.',
+                'mlsz.f.date': 'date', 'mlsz.f.venue': 'venue', 'mlsz.f.ref': 'referee', 'mlsz.f.teams': 'teams',
+                'mlsz.f.score': 'score', 'mlsz.f.goals': '{n} goals', 'mlsz.f.crests': 'crests',
+                'mlsz.ownGoal': '(o.g.)'
+            }
+        };
+
+        // Tárolt eseménynevek angol megjelenítése (az adat magyar marad)
+        const ACTION_EN = {
+            'Kapura lövés': 'Shot on target', 'Gól': 'Goal', 'Szöglet': 'Corner', 'Tám. harmad passz': 'Final third pass',
+            'Les': 'Offside', 'Falt': 'Foul', 'Második félidő': 'Second half', 'Birtoklás váltás': 'Possession change',
+            'Sikeres Passz': 'Successful pass', 'Szekvencia Vége': 'Sequence end'
+        };
+
+        let LANG = 'hu';
+        try { LANG = localStorage.getItem('mt_lang') === 'en' ? 'en' : 'hu'; } catch (e) { }
+
+        function t(key, vars) {
+            let s = (I18N[LANG] && I18N[LANG][key]);
+            if (s === undefined) s = I18N.hu[key];
+            if (s === undefined) return key;
+            if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+            return s;
+        }
+        function actName(a) { return LANG === 'en' && ACTION_EN[a] ? ACTION_EN[a] : a; }
+        function teamName(team) {
+            const s = String(team || '');
+            const k = s.toLowerCase();
+            if (k === 'hazai') return t('team.home');
+            if (k === 'vendég' || k === 'vendeg') return t('team.away');
+            if (k === 'rendszer') return t('team.system');
+            if (k === 'kint') return t('team.out');
+            return s;
+        }
+        function detailName(d) {
+            const s = String(d || '');
+            const m = s.match(/^(\d+) passz$/);
+            if (m) return t('detail.passes', { n: m[1] });
+            if (/^(hazai|vendeg|kint)$/.test(s)) return teamName(s);
+            return s;
+        }
+
+        function applyLang(lang) {
+            LANG = lang === 'en' ? 'en' : 'hu';
+            try { localStorage.setItem('mt_lang', LANG); } catch (e) { }
+            document.documentElement.lang = LANG;
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+            document.querySelectorAll('#lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
+            document.querySelectorAll('.act-lbl').forEach(el => { el.textContent = actName(el.dataset.act); });
+
+            // Alapértelmezett csapatnevek cseréje a report űrlapon
+            [['homeName', 'rep.defHome'], ['awayName', 'rep.defAway']].forEach(([id, key]) => {
+                const el = $(id);
+                if (el.value === I18N.hu[key] || el.value === I18N.en[key]) el.value = t(key);
+            });
+
+            // Dinamikus részek frissítése
+            const c = $('sync-container');
+            if (c) $('sync-toggle').innerText = t('sync.toggle') + ' ' + (c.classList.contains('collapsed') ? '▼' : '▲');
+            if (state.module) {
+                $('module-title').innerText = t('mod.' + state.module);
+                updateStartBtnUI(); updateTimerDisplay(); renderLog(); updateStatsUI(); updateLocalVideoInfo();
+            }
+            if (popupOpen()) {
+                try {
+                    VP.popup.document.title = t('pop.title');
+                    VP.popup.document.getElementById('hint').textContent = t('pop.hint');
+                } catch (e) { }
+            }
+            updateSessionStatus();
+            if ($('pdf-wrapper').dataset.rendered === '1' && !$('view-report').classList.contains('hidden')) generateReport(false, true);
+        }
+
 
         function getDefaultModuleState(isPPDA = false) {
             return {
@@ -695,7 +1173,7 @@
 
         function initModule(mod) {
             if (mod === 'custom' && state.customTags.length === 0) {
-                alert("Adj hozzá legalább egy címkét!"); return;
+                alert(t('msg.addTag')); return;
             }
 
             const saved = localStorage.getItem('pro_tracker_state_hu_v2');
@@ -705,7 +1183,7 @@
                 let hasData = Object.values(parsed.modules).some(m => m.eventsLog.length > 0 || m.matchSeconds > 0);
 
                 if (hasData) {
-                    if (confirm("Szeretnéd folytatni az elmentett munkameneteket?")) {
+                    if (confirm(t('msg.continueSaved'))) {
                         Object.assign(state, parsed);
                         if (!state.matchMeta) state.matchMeta = {};
                         if (state.mode === 'post') $('mode-post').checked = true;
@@ -722,7 +1200,7 @@
 
             state.module = mod;
             const m = state.modules[mod];
-            let moduleTitle = mod === 'fieldtilt' ? "MECCS ESEMÉNYEK" : (mod === 'ppda' ? "PPDA & BIRTOKLÁS" : "EGYEDI");
+            let moduleTitle = t('mod.' + mod);
             $('module-title').innerText = moduleTitle;
 
             $('sync-h1').value = m.syncH1 || "00:00";
@@ -764,7 +1242,7 @@
             tags.forEach(t => {
                 const btn = document.createElement('button');
                 btn.className = `action-btn ${t.team === 'Hazai' ? 'btn-home' : 'btn-away'}`;
-                btn.innerHTML = `${t.name} <span class="hotkey-hint">${t.hotkey}</span> <span class="badge" data-tag="${t.name}" data-team="${t.team}">0</span>`;
+                btn.innerHTML = `<span class="act-lbl" data-act="${t.name}">${actName(t.name)}</span> <span class="hotkey-hint">${t.hotkey}</span> <span class="badge" data-tag="${t.name}" data-team="${t.team}">0</span>`;
                 btn.onclick = () => logStandardEvent(t.team, t.name);
                 if (t.team === 'Hazai') colH.appendChild(btn); else colA.appendChild(btn);
             });
@@ -776,8 +1254,8 @@
             const name = $('custom-name').value.trim();
             const hk = $('custom-hotkey').value.trim().toUpperCase();
             const team = $('custom-team').value;
-            if (!name || !hk) return alert("Név és gomb kötelező!");
-            if (hk === 'Z') return alert("A 'Z' billentyű foglalt a visszavonáshoz!");
+            if (!name || !hk) return alert(t('msg.tagRequired'));
+            if (hk === 'Z') return alert(t('msg.zReserved'));
             state.customTags.push({ name, hotkey: hk, team });
             $('custom-name').value = '';
             $('custom-hotkey').value = '';
@@ -787,7 +1265,7 @@
         function renderCustomTags() {
             const list = $('custom-tags-list'); list.innerHTML = '';
             state.customTags.forEach((t, i) => {
-                list.innerHTML += `<li><span><b>[${t.hotkey}]</b> ${t.team} - ${t.name}</span> <button class="btn-delete-log" onclick="state.customTags.splice(${i}, 1); renderCustomTags();">X</button></li>`;
+                list.innerHTML += `<li><span><b>[${t.hotkey}]</b> ${teamName(t.team)} - ${t.name}</span> <button class="btn-delete-log" onclick="state.customTags.splice(${i}, 1); renderCustomTags();">X</button></li>`;
             });
         }
 
@@ -802,7 +1280,7 @@
             const reader = new FileReader();
             reader.onload = function (e) {
                 try { state.customTags = JSON.parse(e.target.result); renderCustomTags(); }
-                catch { alert("Hibás fájl!"); }
+                catch { alert(t('msg.badFile')); }
             };
             reader.readAsText(file);
         }
@@ -878,12 +1356,12 @@
                     if (!parsed.moduleName || !parsed.moduleData) throw new Error("Érvénytelen fájl");
 
                     if (parsed.moduleName !== state.module) {
-                        alert(`Hiba: Ez a fájl a(z) ${parsed.moduleName.toUpperCase()} modulhoz készült, de te most a(z) ${state.module.toUpperCase()} modulban vagy!`);
+                        alert(t('msg.wrongModule', { a: parsed.moduleName.toUpperCase(), b: state.module.toUpperCase() }));
                         $('module-upload').value = '';
                         return;
                     }
 
-                    if (confirm(`Biztosan betöltöd a(z) ${state.module.toUpperCase()} modul korábbi mentését? Ez felülírja a jelenlegi adataidat ebben a modulban!`)) {
+                    if (confirm(t('msg.confirmLoad', { m: state.module.toUpperCase() }))) {
                         state.modules[state.module] = parsed.moduleData;
 
                         // Fájlból betöltött projekt automatikusan UTÓLAGOS módban nyílik meg, megállított órával
@@ -922,11 +1400,11 @@
 
                         saveState();
                         vpLoadFromModule(true);
-                        alert("Modul adatai sikeresen betöltve! A kódolás Utólagos módban folytatható.");
+                        alert(t('msg.loaded'));
                     }
                 }
                 catch (err) {
-                    alert("Hibás vagy érvénytelen projekt fájl!");
+                    alert(t('msg.badProject'));
                 }
                 $('module-upload').value = '';
             };
@@ -946,7 +1424,7 @@
             let hasData = m.eventsLog.length > 0 || m.matchSeconds > 0;
 
             if (!isRestoring && hasData && newMode !== state.mode) {
-                if (prompt(`Biztosan módot váltasz? Ez törli a(z) ${state.module.toUpperCase()} modul minden adatát! Kód: ${PIN}`) === PIN) {
+                if (prompt(t('msg.modeSwitch', { m: state.module.toUpperCase(), pin: PIN })) === PIN) {
                     const isPPDA = state.module === 'ppda';
                     state.modules[state.module] = getDefaultModuleState(isPPDA);
                     delete VP.localByModule[state.module];
@@ -1000,7 +1478,7 @@
                 return;
             }
             if (m.timerRunning) {
-                if (state.mode === 'live') return alert("Élő módban az óra nem állítható meg!");
+                if (state.mode === 'live') return alert(t('msg.liveNoStop'));
                 stopTimer();
             } else {
                 startTimer();
@@ -1037,7 +1515,7 @@
         }
 
         function endMatch() {
-            if (confirm("Biztosan befejezed a kódolást? Az óra leáll és indul az exportálás.")) {
+            if (confirm(t('msg.endMatch'))) {
                 const m = cur();
                 if (state.mode === 'post' && videoDriven()) { vpPause(); m.timerRunning = false; updateStartBtnUI(); }
                 if (m.timerRunning) stopTimer();
@@ -1051,10 +1529,10 @@
             const btn = $('btn-start');
 
             if (m.timerRunning) {
-                btn.innerText = (state.mode === 'live') ? "ÉLŐ - FUT..." : "SZÜNET";
+                btn.innerText = (state.mode === 'live') ? t('tr.liveRunning') : t('tr.pause');
                 btn.style.background = "#e67e22";
             } else {
-                btn.innerText = "START";
+                btn.innerText = t('tr.start');
                 btn.style.background = "var(--success)";
             }
         }
@@ -1088,7 +1566,7 @@
         }
 
         function startSecondHalf() {
-            if (confirm("Biztosan elindítod a második félidőt ebben a modulban? Az óra 45:00-ra ugrik.")) {
+            if (confirm(t('msg.startH2'))) {
                 const m = cur();
                 m.preH2Seconds = m.matchSeconds;
                 m.preH2Ref = m.liveStartTimeRef;
@@ -1117,11 +1595,11 @@
         }
 
         function editTimeManual() {
-            if (state.mode === 'live') return alert("Élő módban kézi időállítás nem lehetséges!");
+            if (state.mode === 'live') return alert(t('msg.liveNoEdit'));
             const m = cur();
             const currentFootageSec = currentFootage();
 
-            let input = prompt("Videó lejátszó ideje (pp:mp):", formatTime(Math.max(0, currentFootageSec)));
+            let input = prompt(t('msg.videoTime'), formatTime(Math.max(0, currentFootageSec)));
             if (input) {
                 const newFootageSec = timeToSeconds(input, currentFootageSec);
                 m.matchSeconds = Math.max(0, getMatchSecondsFromFootage(newFootageSec, m));
@@ -1171,15 +1649,15 @@
 
             if (state.mode === 'post') {
                 $('timer').innerText = formatTime(currentFootage());
-                const half = m.isH2 ? '2. félidő' : '1. félidő';
-                let sub = `Meccsidő: ${formatTime(m.matchSeconds)} · ${half}`;
-                if (m.isH2 && m.matchSeconds < 2700) sub += ' · ⚠ a videó a 2. félidő kezdete előtt jár';
+                const half = m.isH2 ? t('clock.h2') : t('clock.h1');
+                let sub = `${t('clock.match')}: ${formatTime(m.matchSeconds)} · ${half}`;
+                if (m.isH2 && m.matchSeconds < 2700) sub += t('clock.beforeH2');
                 $('match-clock-sub').innerText = sub;
                 // Külön videóablak fejléce
                 if (VP.popup && !VP.popup.closed) {
                     try {
                         VP.popup.document.getElementById('pt-timer').textContent = $('timer').innerText;
-                        VP.popup.document.getElementById('pt-sub').textContent = sub + (m.timerRunning ? '' : ' · SZÜNET');
+                        VP.popup.document.getElementById('pt-sub').textContent = sub + (m.timerRunning ? '' : t('clock.paused'));
                     } catch (e) { }
                 }
             } else {
@@ -1211,16 +1689,16 @@
             const list = $('log-list'); list.innerHTML = '';
             const canJump = state.mode === 'post' && videoDriven();
             m.eventsLog.slice(-4).reverse().forEach(e => {
-                let teamName = e.team === 'hazai' ? 'Hazai' : (e.team === 'vendeg' ? 'Vendég' : e.team);
+                const tName = teamName(e.team);
 
                 let timeToShow = e.matchTime;
                 if (state.mode === 'post') timeToShow = formatTime(Math.max(0, eventFootage(e, m)));
 
                 const li = document.createElement('li');
-                li.innerHTML = `<span><b>[${timeToShow}]</b> ${teamName} - ${e.action} ${e.detail}</span>`;
+                li.innerHTML = `<span><b>[${timeToShow}]</b> ${tName} - ${actName(e.action)} ${detailName(e.detail)}</span>`;
                 if (canJump && !!e.isH2 === !!m.isH2) {
                     li.classList.add('jump');
-                    li.title = 'Ugrás erre a pontra a videóban';
+                    li.title = t('log.jump');
                     li.insertAdjacentHTML('beforeend', '<span class="jump-ico">▶</span>');
                     li.onclick = () => jumpToEvent(e);
                 }
@@ -1298,7 +1776,7 @@
                     const seqs = m.statsPPDA.sequences[team];
                     return seqs.length ? (seqs.reduce((a, b) => a + b, 0) / seqs.length).toFixed(1) : "0.0";
                 };
-                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">HAZAI</h5><div class="stats-row"><span>Birtoklás:</span> <strong>${hP}% (${formatTime(tl.hazai)})</strong></div><div class="stats-row"><span>Passz:</span> <strong>${m.statsPPDA.passes.hazai}</strong></div><div class="stats-row"><span>Átlag szekv.:</span> <strong>${getAvgSeq('hazai')}</strong></div><div class="stats-row"><span>Max szekv.:</span> <strong>${getMaxSeq('hazai')}</strong></div><div class="stats-row"><span>PPDA:</span> <strong>${getPPDA('vendeg')}</strong></div></div><div class="stats-col"><h5 style="color: var(--secondary);">VENDÉG</h5><div class="stats-row"><span>Birtoklás:</span> <strong>${vP}% (${formatTime(tl.vendeg)})</strong></div><div class="stats-row"><span>Passz:</span> <strong>${m.statsPPDA.passes.vendeg}</strong></div><div class="stats-row"><span>Átlag szekv.:</span> <strong>${getAvgSeq('vendeg')}</strong></div><div class="stats-row"><span>Max szekv.:</span> <strong>${getMaxSeq('vendeg')}</strong></div><div class="stats-row"><span>PPDA</span> <strong>${getPPDA('hazai')}</strong></div></div></div>`;
+                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">${t('side.home')}</h5><div class="stats-row"><span>${t('stats.poss')}</span> <strong>${hP}% (${formatTime(tl.hazai)})</strong></div><div class="stats-row"><span>${t('stats.passes')}</span> <strong>${m.statsPPDA.passes.hazai}</strong></div><div class="stats-row"><span>${t('stats.avgSeq')}</span> <strong>${getAvgSeq('hazai')}</strong></div><div class="stats-row"><span>${t('stats.maxSeq')}</span> <strong>${getMaxSeq('hazai')}</strong></div><div class="stats-row"><span>${t('stats.ppda')}</span> <strong>${getPPDA('vendeg')}</strong></div></div><div class="stats-col"><h5 style="color: var(--secondary);">${t('side.away')}</h5><div class="stats-row"><span>${t('stats.poss')}</span> <strong>${vP}% (${formatTime(tl.vendeg)})</strong></div><div class="stats-row"><span>${t('stats.passes')}</span> <strong>${m.statsPPDA.passes.vendeg}</strong></div><div class="stats-row"><span>${t('stats.avgSeq')}</span> <strong>${getAvgSeq('vendeg')}</strong></div><div class="stats-row"><span>${t('stats.maxSeq')}</span> <strong>${getMaxSeq('vendeg')}</strong></div><div class="stats-row"><span>${t('stats.ppda')}</span> <strong>${getPPDA('hazai')}</strong></div></div></div>`;
             } else {
                 const tags = state.module === 'fieldtilt' ? defaultFieldTilt : state.customTags;
                 const uniqueNames = [...new Set(tags.map(t => t.name))];
@@ -1306,10 +1784,10 @@
                 uniqueNames.forEach(name => {
                     const hC = m.eventsLog.filter(e => (e.team === 'Hazai' || e.team === 'hazai') && e.action === name).length;
                     const vC = m.eventsLog.filter(e => (e.team === 'Vendég' || e.team === 'vendeg') && e.action === name).length;
-                    hHTML += `<div class="stats-row"><span>${name}:</span> <strong>${hC}</strong></div>`;
-                    vHTML += `<div class="stats-row"><span>${name}:</span> <strong>${vC}</strong></div>`;
+                    hHTML += `<div class="stats-row"><span>${actName(name)}:</span> <strong>${hC}</strong></div>`;
+                    vHTML += `<div class="stats-row"><span>${actName(name)}:</span> <strong>${vC}</strong></div>`;
                 });
-                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">HAZAI</h5>${hHTML}</div><div class="stats-col"><h5 style="color: var(--secondary);">VENDÉG</h5>${vHTML}</div></div>`;
+                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">${t('side.home')}</h5>${hHTML}</div><div class="stats-col"><h5 style="color: var(--secondary);">${t('side.away')}</h5>${vHTML}</div></div>`;
             }
         }
 
@@ -1375,7 +1853,7 @@
         function saveState() { localStorage.setItem('pro_tracker_state_hu_v2', JSON.stringify(state)); }
 
         function fullReset(skipPrompt = false) {
-            if (!skipPrompt && prompt(`Biztosan törlöd a(z) ${state.module.toUpperCase()} modul minden adatát? Kód: ${PIN}`) !== PIN) return;
+            if (!skipPrompt && prompt(t('msg.reset', { m: state.module.toUpperCase(), pin: PIN })) !== PIN) return;
 
             const isPPDA = state.module === 'ppda';
             state.modules[state.module] = getDefaultModuleState(isPPDA);
@@ -1408,25 +1886,36 @@
             return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         }
 
+        // A CSV export mindig angol nyelvű (a felület nyelvétől függetlenül)
         function sideLabel(team) {
-            if (team === 'hazai' || team === 'Hazai') return 'Hazai';
-            if (team === 'vendeg' || team === 'Vendég') return 'Vendég';
+            if (team === 'hazai' || team === 'Hazai') return 'Home';
+            if (team === 'vendeg' || team === 'Vendég') return 'Away';
             return '';
+        }
+        function csvAction(a) { return ACTION_EN[a] || a; }
+        function csvDetail(d) {
+            const s = String(d || '');
+            const m = s.match(/^(\d+) passz$/);
+            if (m) return m[1] + ' passes';
+            if (s === 'hazai') return 'Home';
+            if (s === 'vendeg') return 'Away';
+            if (s === 'kint') return 'Out of play';
+            return s;
         }
 
         // EXPORT: csak a részletes (advanced) formátum
         function exportData() {
             const m = cur();
-            if (m.eventsLog.length === 0) return alert('Nincs rögzített adat ebben a modulban!');
+            if (m.eventsLog.length === 0) return alert(t('msg.noData'));
 
             const meta = state.matchMeta || {};
-            let homeTeamRaw = prompt("Hazai csapat neve:", meta.home || "Hazai") || "hazai";
-            let awayTeamRaw = prompt("Vendég csapat neve:", meta.away || "Vendeg") || "vendeg";
-            let ageGroupRaw = prompt("Korosztály (pl. U19):", meta.age || "U19") || "senior";
+            let homeTeamRaw = prompt(t('msg.homeName'), meta.home || t('exp.defHome')) || "home";
+            let awayTeamRaw = prompt(t('msg.awayName'), meta.away || t('exp.defAway')) || "away";
+            let ageGroupRaw = prompt(t('msg.ageGroup'), meta.age || "U19") || "senior";
 
             const today = new Date();
             const defaultDate = today.getFullYear() + "." + String(today.getMonth() + 1).padStart(2, '0') + "." + String(today.getDate()).padStart(2, '0');
-            let matchDateRaw = prompt("Meccs dátuma:", meta.date || defaultDate) || defaultDate;
+            let matchDateRaw = prompt(t('msg.matchDate'), meta.date || defaultDate) || defaultDate;
 
             state.matchMeta = { home: homeTeamRaw, away: awayTeamRaw, age: ageGroupRaw, date: matchDateRaw };
             saveState();
@@ -1460,14 +1949,16 @@
             const videoUrl = m.videoUrl ? m.videoUrl.trim() : "";
 
             if (videoUrl !== "") csv += `Video URL:,${csvCell(videoUrl)}\n`;
-            csv += `1. Felido Video Start:,${h1Str}\n`;
-            csv += `2. Felido Video Start:,${h2Str}\n\n`;
+            csv += `1st Half Video Start:,${h1Str}\n`;
+            csv += `2nd Half Video Start:,${h2Str}\n\n`;
 
-            csv += "Modul,Meccs Ido,Video Ido,Felido,Csapat,Esemeny,Reszlet,Video Link,Oldal\n";
+            csv += "Module,Match Time,Video Time,Half,Team,Event,Detail,Video Link,Side\n";
 
             sortedLogs.forEach(e => {
                 let ft = e.isH2 ? (h2Sync + (e.rawSec - 2700)) : (h1Sync + e.rawSec);
-                let teamName = e.team === 'hazai' ? homeTeamRaw : (e.team === 'vendeg' ? awayTeamRaw : e.team);
+                const side = sideLabel(e.team);
+                let teamName = side === 'Home' ? homeTeamRaw : (side === 'Away' ? awayTeamRaw
+                    : (e.team === 'Rendszer' ? 'System' : (e.team === 'kint' ? 'Out of play' : e.team)));
 
                 // Pontos időbélyeges YouTube/Videó link
                 let eventLink = "";
@@ -1477,7 +1968,7 @@
                     eventLink = `${videoUrl}${separator}t=${safeSeconds}s`;
                 }
 
-                csv += [state.module, e.matchTime, formatTime(ft), e.isH2 ? 'H2' : 'H1', teamName, e.action, e.detail, eventLink, sideLabel(e.team)].map(csvCell).join(',') + "\n";
+                csv += [state.module, e.matchTime, formatTime(ft), e.isH2 ? 'H2' : 'H1', teamName, csvAction(e.action), csvDetail(e.detail), eventLink, side].map(csvCell).join(',') + "\n";
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1515,7 +2006,7 @@
                 win.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(); };
                 const s = win.document.createElement('script');
                 s.src = 'https://www.youtube.com/iframe_api';
-                s.onerror = () => { win.__ytPromise = null; reject(new Error('A YouTube lejátszó nem töltődött be (nincs internetkapcsolat?).')); };
+                s.onerror = () => { win.__ytPromise = null; reject(new Error(t('vid.ytApiFail'))); };
                 win.document.head.appendChild(s);
             });
             return win.__ytPromise;
@@ -1635,11 +2126,11 @@
         }
 
         function ytErrorText(code) {
-            if (code === 2) return 'Hibás YouTube link (érvénytelen videóazonosító).';
-            if (code === 100) return 'A videó nem található, vagy privát.';
-            if (code === 101 || code === 150) return 'A videó tulajdonosa nem engedélyezi a beágyazott lejátszást. Töltsd le a videót és használd a „Helyi videó” gombot.';
-            if (code === 153) return 'A YouTube nem engedi a lejátszást, mert az oldal fájlként (file://) van megnyitva.\nMegoldás: használd a „Helyi videó” gombot letöltött videóval, vagy nyisd meg az oldalt webszerverről.';
-            return 'A YouTube videó nem játszható le (hibakód: ' + code + ').';
+            if (code === 2) return t('vid.err2');
+            if (code === 100) return t('vid.err100');
+            if (code === 101 || code === 150) return t('vid.err150');
+            if (code === 153) return t('vid.err153');
+            return t('vid.errOther', { c: code });
         }
 
         // Videó betöltése az aktuális modul beállításai alapján
@@ -1665,7 +2156,7 @@
             vpClear();
             const token = VP.token;
             showVideoPanel(true);
-            setVideoMsg('YouTube lejátszó betöltése…');
+            setVideoMsg(t('vid.ytLoading'));
             const host = videoHost();
             try { await loadYTApi(host.win); }
             catch (e) { if (token === VP.token) setVideoMsg(e.message); return; }
@@ -1691,9 +2182,7 @@
                     onReady: () => {
                         if (token !== VP.token) return;
                         VP.ytReady = true;
-                        setVideoMsg(location.protocol === 'file:'
-                            ? 'Ha a videó helyén „Error 153” hiba jelenik meg: a YouTube nem enged lejátszást helyben megnyitott (file://) oldalról. Ilyenkor használd a „Helyi videó” gombot letöltött videóval, vagy nyisd meg az oldalt webszerverről.'
-                            : '');
+                        setVideoMsg(location.protocol === 'file:' ? t('vid.fileHint') : '');
                         try { VP.yt.setPlaybackRate(playbackSpeed); } catch (e) { }
                         const f = Math.max(0, Math.floor(getFootageSeconds(cur())));
                         if (Math.abs(f - start) >= 1) VP.yt.cueVideoById({ videoId: id, startSeconds: f });
@@ -1707,7 +2196,7 @@
                     onError: (ev) => {
                         if (token !== VP.token) return;
                         VP.errored = true;
-                        setVideoMsg(ytErrorText(ev.data) + '\nAddig az óra a videótól függetlenül, a régi módon működik.');
+                        setVideoMsg(ytErrorText(ev.data) + '\n' + t('vid.fallback'));
                         renderLog();
                     },
                     onPlaybackRateChange: (ev) => { if (token === VP.token) syncSpeedFromVideo(ev.data); }
@@ -1726,7 +2215,7 @@
             host.wrap.appendChild(v);
             VP.kind = 'html5'; VP.vid = v; VP.key = key; VP.h5Ready = false; VP.hostWin = host.win;
             updateLocalVideoInfo();
-            setVideoMsg('Videó betöltése…');
+            setVideoMsg(t('vid.loading'));
 
             v.addEventListener('loadedmetadata', () => {
                 if (token !== VP.token) return;
@@ -1739,7 +2228,7 @@
             v.addEventListener('error', () => {
                 if (token !== VP.token) return;
                 VP.errored = true;
-                setVideoMsg('Ez a videó nem játszható le beágyazva. Támogatott: YouTube link, közvetlen videófájl link (mp4/webm), vagy helyi videófájl („Helyi videó” gomb).\nAddig az óra a videótól függetlenül, a régi módon működik.');
+                setVideoMsg(t('vid.h5Error') + '\n' + t('vid.fallback'));
             });
             v.addEventListener('ratechange', () => { if (token === VP.token) syncSpeedFromVideo(v.playbackRate); });
             ['play', 'pause', 'seeked'].forEach(evn => v.addEventListener(evn, () => {
@@ -1773,8 +2262,8 @@
             if (!local) { el.classList.add('hidden'); el.innerHTML = ''; return; }
             el.classList.remove('hidden');
             el.innerHTML = '';
-            el.append('🎬 Helyi fájl: ' + local.name + ' (a CSV linkekhez továbbra is a fenti URL kerül)');
-            const a = document.createElement('a'); a.textContent = '✕ eltávolítás'; a.onclick = removeLocalVideo;
+            el.append(t('vid.localInfo', { n: local.name }));
+            const a = document.createElement('a'); a.textContent = t('vid.localRemove'); a.onclick = removeLocalVideo;
             el.appendChild(a);
         }
 
@@ -1846,15 +2335,17 @@
         document.addEventListener('keydown', handleTrackerKey);
 
         /* ---------------------- KÜLÖN VIDEÓABLAK ---------------------- */
-        const POPUP_HTML = '<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">' +
-            '<title>Videó – Football Tracker</title><style>' +
-            'html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Segoe UI",Tahoma,sans-serif;overflow:hidden}' +
-            '#bar{height:36px;display:flex;align-items:center;gap:14px;padding:0 12px;background:#161616;border-bottom:1px solid #2a2a2a;font-size:14px}' +
-            '#pt-timer{font-weight:bold;font-size:20px;font-variant-numeric:tabular-nums}#pt-sub{color:#aaa}#hint{margin-left:auto;color:#666;font-size:12px}' +
-            '#wrap{position:absolute;top:37px;left:0;right:0;bottom:0;background:#000}' +
-            '#wrap>iframe,#wrap>video,#wrap>div{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}' +
-            '</style></head><body><div id="bar"><span id="pt-timer">00:00</span><span id="pt-sub"></span>' +
-            '<span id="hint">A gyorsbillentyűk ebben az ablakban is működnek</span></div><div id="wrap"></div></body></html>';
+        function popupHtml() {
+            return '<!DOCTYPE html><html lang="' + LANG + '"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">' +
+                '<title>' + t('pop.title') + '</title><style>' +
+                'html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Segoe UI",Tahoma,sans-serif;overflow:hidden}' +
+                '#bar{height:36px;display:flex;align-items:center;gap:14px;padding:0 12px;background:#161616;border-bottom:1px solid #2a2a2a;font-size:14px}' +
+                '#pt-timer{font-weight:bold;font-size:20px;font-variant-numeric:tabular-nums}#pt-sub{color:#aaa}#hint{margin-left:auto;color:#666;font-size:12px}' +
+                '#wrap{position:absolute;top:37px;left:0;right:0;bottom:0;background:#000}' +
+                '#wrap>iframe,#wrap>video,#wrap>div{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}' +
+                '</style></head><body><div id="bar"><span id="pt-timer">00:00</span><span id="pt-sub"></span>' +
+                '<span id="hint">' + t('pop.hint') + '</span></div><div id="wrap"></div></body></html>';
+        }
 
         function popOutVideo() {
             if (!state.module || state.mode !== 'post') return;
@@ -1866,8 +2357,8 @@
                 m.timerRunning = false; updateStartBtnUI();
             }
             const w = window.open('', 'mt_video_window', 'width=1100,height=660,resizable=yes');
-            if (!w) { alert('A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ennél az oldalnál, majd próbáld újra.'); return; }
-            w.document.open(); w.document.write(POPUP_HTML); w.document.close();
+            if (!w) { alert(t('msg.popupBlocked')); return; }
+            w.document.open(); w.document.write(popupHtml()); w.document.close();
             VP.popup = w;
             w.document.addEventListener('keydown', handleTrackerKey);
             w.addEventListener('blur', () => refocusFromIframe(w));
@@ -1951,7 +2442,7 @@
             const c = $('sync-container');
             const col = typeof force === 'boolean' ? force : !c.classList.contains('collapsed');
             c.classList.toggle('collapsed', col);
-            $('sync-toggle').innerText = '⚙ Videó / szinkron beállítások ' + (col ? '▼' : '▲');
+            $('sync-toggle').innerText = t('sync.toggle') + ' ' + (col ? '▼' : '▲');
             try { localStorage.setItem('mt_sync_collapsed', col ? '1' : '0'); } catch (e) { }
         }
 
@@ -1976,7 +2467,7 @@
                 if (!saved) return;
                 const parsed = JSON.parse(saved);
                 const hasData = Object.values(parsed.modules || {}).some(m => (m.eventsLog || []).length > 0);
-                if (hasData && confirm("Van elmentett kódolási munkamenet. Betöltsem, hogy a report abból készüljön?")) {
+                if (hasData && confirm(t('rep.loadSaved'))) {
                     Object.assign(state, parsed);
                     if (!state.matchMeta) state.matchMeta = {};
                     if (state.mode === 'post') $('mode-post').checked = true; else $('mode-live').checked = true;
@@ -1991,8 +2482,8 @@
         function openReport() {
             loadSavedStateIfNeeded();
             const meta = state.matchMeta || {};
-            if (meta.home && ($('homeName').value === 'HAZAI FC' || !$('homeName').value)) $('homeName').value = meta.home;
-            if (meta.away && ($('awayName').value === 'VENDÉG FC' || !$('awayName').value)) $('awayName').value = meta.away;
+            if (meta.home && ([I18N.hu['rep.defHome'], I18N.en['rep.defHome']].includes($('homeName').value) || !$('homeName').value)) $('homeName').value = meta.home;
+            if (meta.away && ([I18N.hu['rep.defAway'], I18N.en['rep.defAway']].includes($('awayName').value) || !$('awayName').value)) $('awayName').value = meta.away;
             updateSessionStatus();
             switchView('view-report');
             if ($('pdf-wrapper').dataset.rendered === '1') $('pdf-wrapper').style.display = 'block';
@@ -2001,10 +2492,10 @@
         function updateSessionStatus() {
             const ft = state.modules.fieldtilt.eventsLog.length;
             const pp = state.modules.ppda.eventsLog.length;
-            $('session-status').innerText = `Jelenlegi munkamenet: Alap statisztika – ${ft} esemény · PPDA – ${pp} esemény`;
+            $('session-status').innerText = t('rep.session', { ft, pp });
         }
 
-        function showError(msg) { const b = $('report-error'); b.style.display = 'block'; b.innerText = "🚨 HIBA:\n" + msg; }
+        function showError(msg) { const b = $('report-error'); b.style.display = 'block'; b.innerText = t('rep.errPrefix') + "\n" + msg; }
         function hideError() { $('report-error').style.display = 'none'; $('report-warn').style.display = 'none'; }
         function showWarn(msg) { const w = $('report-warn'); w.style.display = 'block'; w.innerText = msg; }
         function safeText(id, t) { const el = $(id); if (el) el.innerText = t; }
@@ -2013,7 +2504,7 @@
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = e => resolve(e.target.result);
-                reader.onerror = () => reject(new Error("Nem sikerült beolvasni a fájlt: " + file.name));
+                reader.onerror = () => reject(new Error(t('rep.readFail', { n: file.name })));
                 if (asDataUrl) reader.readAsDataURL(file); else reader.readAsText(file, 'UTF-8');
             });
         }
@@ -2034,7 +2525,7 @@
                 const s = document.createElement('script');
                 s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
                 s.onload = () => resolve();
-                s.onerror = () => { chartJsPromise = null; reject(new Error('A grafikonrajzoló (Chart.js) nem töltődött be – nincs internetkapcsolat?')); };
+                s.onerror = () => { chartJsPromise = null; reject(new Error(t('rep.chartFail'))); };
                 document.head.appendChild(s);
             });
             return chartJsPromise;
@@ -2064,8 +2555,8 @@
         function sideOf(raw, homeName, awayName) {
             const s = String(raw || '').trim().toLowerCase();
             if (!s) return null;
-            if (s === 'hazai') return 'H';
-            if (s === 'vendég' || s === 'vendeg') return 'V';
+            if (s === 'hazai' || s === 'home') return 'H';
+            if (s === 'vendég' || s === 'vendeg' || s === 'away') return 'V';
             if (homeName && s === homeName.trim().toLowerCase()) return 'H';
             if (awayName && s === awayName.trim().toLowerCase()) return 'V';
             return null;
@@ -2084,27 +2575,49 @@
             };
         }
 
+        // Angol CSV értékek visszafordítása a belső (magyar) azonosítókra
+        const ACTION_FROM_EN = Object.fromEntries(Object.entries(ACTION_EN).map(([hu, en]) => [en.toLowerCase(), hu]));
+        function normCsvAction(a) { return ACTION_FROM_EN[String(a).trim().toLowerCase()] || a; }
+        function normCsvTeam(team) {
+            const k = String(team).trim().toLowerCase();
+            if (k === 'system') return 'Rendszer';
+            if (k === 'out of play') return 'kint';
+            return team;
+        }
+        function normCsvDetail(d) {
+            const s = String(d || '').trim();
+            const m = s.match(/^(\d+) passes?$/i);
+            if (m) return m[1] + ' passz';
+            const k = s.toLowerCase();
+            if (k === 'home') return 'hazai';
+            if (k === 'away') return 'vendeg';
+            if (k === 'out of play') return 'kint';
+            return s;
+        }
+
         function eventsFromCsv(text, homeName, awayName) {
             const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
             const events = [];
             let summary = null;
-            const hdrIdx = lines.findIndex(l => /^"?Modul"?\s*[,;]/i.test(l.trim()));
+            const hdrIdx = lines.findIndex(l => /^"?Modul(e)?"?\s*[,;]/i.test(l.trim()));
 
             if (hdrIdx >= 0) {
                 // Részletes (advanced) formátum
-                const delim = lines[hdrIdx].trim().replace(/^"?Modul"?/i, '')[0] || ',';
+                // Részletes formátum – angol (új) vagy magyar (korábbi) fejléccel
+                const delim = lines[hdrIdx].trim().replace(/^"?Modul(e)?"?/i, '')[0] || ',';
                 const head = parseCsvLine(lines[hdrIdx], delim).map(h => h.toLowerCase());
-                const iT = head.indexOf('meccs ido'), iF = head.indexOf('felido'), iC = head.indexOf('csapat'),
-                    iE = head.indexOf('esemeny'), iR = head.indexOf('reszlet'), iO = head.indexOf('oldal');
+                const col = (...names) => names.map(n => head.indexOf(n)).find(i => i >= 0) ?? -1;
+                const iT = col('match time', 'meccs ido'), iF = col('half', 'felido'), iC = col('team', 'csapat'),
+                    iE = col('event', 'esemeny'), iR = col('detail', 'reszlet'), iO = col('side', 'oldal');
                 for (let i = hdrIdx + 1; i < lines.length; i++) {
                     if (!lines[i].trim()) continue;
                     const c = parseCsvLine(lines[i], delim);
                     const sec = mmssToSec(c[iT]);
                     if (isNaN(sec)) continue;
-                    const teamRaw = c[iC] || '';
+                    const teamRaw = normCsvTeam(c[iC] || '');
                     let side = iO >= 0 ? sideOf(c[iO]) : null;
                     if (!side) side = sideOf(teamRaw, homeName, awayName);
-                    events.push({ sec, h2: String(c[iF] || '').toUpperCase() === 'H2', side, teamRaw, action: c[iE] || '', detail: iR >= 0 ? (c[iR] || '') : '' });
+                    events.push({ sec, h2: String(c[iF] || '').toUpperCase() === 'H2', side, teamRaw, action: normCsvAction(c[iE] || ''), detail: normCsvDetail(iR >= 0 ? (c[iR] || '') : '') });
                 }
             } else {
                 // Régi (Original) formátum – visszafelé kompatibilitás
@@ -2234,7 +2747,7 @@
             return m ? parseInt(m[1]) + (m[2] ? parseInt(m[2]) : 0) : null;
         }
 
-        async function generateReport(doPrint) {
+        async function generateReport(doPrint, silent) {
             hideError();
             try {
                 const homeName = $('homeName').value.trim();
@@ -2248,22 +2761,22 @@
                 if (fPp) ppSrc = eventsFromCsv(await readFileAsync(fPp), homeName, awayName);
                 else if (state.modules.ppda.eventsLog.length) ppSrc = eventsFromModule(state.modules.ppda);
 
-                if (ftSrc && !ftSrc.events.length) throw new Error('Az Alap statisztika CSV-ben nem találtam eseményt.');
+                if (ftSrc && !ftSrc.events.length) throw new Error(t('rep.noFtEvents'));
                 if (ppSrc && !ppSrc.events.length) ppSrc = null;
-                if (!ftSrc && !ppSrc) throw new Error('Nincs statisztikai adat. Tölts fel CSV-t, vagy kódold le a meccset az Alap statisztika / PPDA modulban.');
+                if (!ftSrc && !ppSrc) throw new Error(t('rep.noData'));
                 if (ppSrc && ppSrc.events.some(e => e.action === 'Sikeres Passz' && !e.side)) {
-                    showWarn('Figyelem: a PPDA CSV egyes soraiban nem ismerhető fel a csapat. Írd be a csapatneveket pontosan úgy, ahogy exportáláskor megadtad, vagy exportáld újra a fájlt ezzel a verzióval.');
+                    showWarn(t('rep.ppdaSideWarn'));
                 }
 
                 const FT = ftSrc ? computeFieldTilt(ftSrc) : null;
                 const PP = ppSrc ? computePPDA(ppSrc) : null;
 
                 // 2) Fejléc
-                safeText('renderHomeName', homeName || "HAZAI");
-                safeText('renderAwayName', awayName || "VENDÉG");
+                safeText('renderHomeName', homeName || t('pdf.defHome'));
+                safeText('renderAwayName', awayName || t('pdf.defAway'));
                 const infoParts = [$('championship').value.trim(), $('matchDate').value.trim(), $('matchLocation').value.trim()].filter(Boolean);
                 const ref = $('referee').value.trim();
-                if (ref) infoParts.push('Játékvezető: ' + ref);
+                if (ref) infoParts.push(t('rep.refPrefix') + ref);
                 const infoBar = $('renderMatchInfo');
                 infoBar.innerText = infoParts.join("  |  ");
                 infoBar.style.display = infoParts.length ? 'block' : 'none';
@@ -2289,14 +2802,14 @@
                 // 3) Sávos statisztikák
                 let html = '';
                 if (FT) {
-                    html += generateBarHTML("Kapura lövés", FT.get('H', 'Kapura lövés'), FT.get('V', 'Kapura lövés'), FT.getHT('H', 'Kapura lövés'), FT.getHT('V', 'Kapura lövés'));
-                    html += generateBarHTML("Szöglet", FT.get('H', 'Szöglet'), FT.get('V', 'Szöglet'), FT.getHT('H', 'Szöglet'), FT.getHT('V', 'Szöglet'));
-                    html += generateBarHTML("Szabálytalanság", FT.get('H', 'Falt'), FT.get('V', 'Falt'), FT.getHT('H', 'Falt'), FT.getHT('V', 'Falt'));
-                    html += generateBarHTML("Les", FT.get('H', 'Les'), FT.get('V', 'Les'), FT.getHT('H', 'Les'), FT.getHT('V', 'Les'));
+                    html += generateBarHTML(t('pdf.shots'), FT.get('H', 'Kapura lövés'), FT.get('V', 'Kapura lövés'), FT.getHT('H', 'Kapura lövés'), FT.getHT('V', 'Kapura lövés'));
+                    html += generateBarHTML(t('pdf.corners'), FT.get('H', 'Szöglet'), FT.get('V', 'Szöglet'), FT.getHT('H', 'Szöglet'), FT.getHT('V', 'Szöglet'));
+                    html += generateBarHTML(t('pdf.fouls'), FT.get('H', 'Falt'), FT.get('V', 'Falt'), FT.getHT('H', 'Falt'), FT.getHT('V', 'Falt'));
+                    html += generateBarHTML(t('pdf.offsides'), FT.get('H', 'Les'), FT.get('V', 'Les'), FT.getHT('H', 'Les'), FT.getHT('V', 'Les'));
                 }
                 if (PP) {
-                    html += generateBarHTML("Passzok száma", PP.passes.H, PP.passes.V, PP.passesHT.H, PP.passesHT.V);
-                    if (PP.possPct.H > 0 || PP.possPct.V > 0) html += pctBarHTML('LABDABIRTOKLÁS (%)', PP.possPct.H, PP.possPct.V, null, null, '40px');
+                    html += generateBarHTML(t('pdf.passes'), PP.passes.H, PP.passes.V, PP.passesHT.H, PP.passesHT.V);
+                    if (PP.possPct.H > 0 || PP.possPct.V > 0) html += pctBarHTML(t('pdf.poss'), PP.possPct.H, PP.possPct.V, null, null, '40px');
                 }
                 if (FT) {
                     const hp = FT.get('H', 'Tám. harmad passz'), vp = FT.get('V', 'Tám. harmad passz');
@@ -2304,7 +2817,7 @@
                     const ftH = hp + vp > 0 ? Math.round(hp / (hp + vp) * 100) : 50;
                     const ftH_ht = hpt + vpt > 0 ? Math.round(hpt / (hpt + vpt) * 100) : 50;
                     const hasPoss = PP && (PP.possPct.H > 0 || PP.possPct.V > 0);
-                    html += pctBarHTML('FIELD TILT (%)', ftH, 100 - ftH, ftH_ht, 100 - ftH_ht, hasPoss ? '0px' : '40px');
+                    html += pctBarHTML(t('pdf.tilt'), ftH, 100 - ftH, ftH_ht, 100 - ftH_ht, hasPoss ? '0px' : '40px');
                 }
                 $('bar-stats-container').innerHTML = html;
 
@@ -2322,7 +2835,7 @@
                 $('page2').style.display = FT ? 'block' : 'none';
                 if (FT) {
                     let chartOk = true;
-                    try { await ensureChartJs(); } catch (e) { chartOk = false; $('page2').style.display = 'none'; showWarn(e.message + ' A grafikon kimarad a jelentésből.'); }
+                    try { await ensureChartJs(); } catch (e) { chartOk = false; $('page2').style.display = 'none'; showWarn(e.message + t('rep.chartSkipped')); }
                     if (chartOk) {
                         // Gólok a grafikonon: kódolt gólok, ha nincs, az MLSZ gólszerzők percei
                         let goals = FT.goals.map(g => ({ minute: g.minute, team: g.side === 'H' ? 'Hazai' : 'Vendég' }));
@@ -2347,7 +2860,7 @@
                     }
                 }
 
-                wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (!silent) wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 if (doPrint) setTimeout(() => window.print(), 800);
             } catch (err) {
                 showError(err.message);
@@ -2360,8 +2873,8 @@
                 const htMin = chart.config.options.htMinute;
                 const ftMin = chart.config.options.ftMinute;
                 const linesToDraw = [];
-                if (htMin) linesToDraw.push({ min: htMin, text: '1. FÉLIDŐ' });
-                if (ftMin) linesToDraw.push({ min: ftMin, text: 'VÉGE' });
+                if (htMin) linesToDraw.push({ min: htMin, text: t('chart.h1') });
+                if (ftMin) linesToDraw.push({ min: ftMin, text: t('chart.end') });
                 if (linesToDraw.length === 0) return;
 
                 const yAxis = chart.scales.y;
@@ -2405,12 +2918,12 @@
                     labels: labels,
                     datasets: [
                         {
-                            label: 'Területi Dominancia', data: data, borderColor: '#888', borderWidth: 2,
+                            label: t('chart.dominance'), data: data, borderColor: '#888', borderWidth: 2,
                             fill: { target: 'origin', above: 'rgba(30, 136, 229, 0.4)', below: 'rgba(229, 57, 53, 0.4)' },
                             tension: 0.4, pointRadius: 0
                         },
-                        { label: 'Hazai Gól', data: homeGoals, type: 'scatter', backgroundColor: '#1E88E5', borderColor: '#fff', borderWidth: 2, pointRadius: 8, pointStyle: 'circle' },
-                        { label: 'Vendég Gól', data: awayGoals, type: 'scatter', backgroundColor: '#E53935', borderColor: '#fff', borderWidth: 2, pointRadius: 8, pointStyle: 'circle' }
+                        { label: t('chart.homeGoal'), data: homeGoals, type: 'scatter', backgroundColor: '#1E88E5', borderColor: '#fff', borderWidth: 2, pointRadius: 8, pointStyle: 'circle' },
+                        { label: t('chart.awayGoal'), data: awayGoals, type: 'scatter', backgroundColor: '#E53935', borderColor: '#fff', borderWidth: 2, pointRadius: 8, pointStyle: 'circle' }
                     ]
                 },
                 options: {
@@ -2420,7 +2933,7 @@
                         y: {
                             min: -100, max: 100,
                             grid: { color: '#e0e0e0', lineWidth: 1 },
-                            ticks: { color: '#555', font: { weight: 'bold' }, callback: v => v === 0 ? 'EGYENSÚLY (0)' : (v > 0 ? v + '% (HAZAI)' : Math.abs(v) + '% (VENDÉG)') }
+                            ticks: { color: '#555', font: { weight: 'bold' }, callback: v => v === 0 ? t('chart.balance') : (v > 0 ? v + t('chart.homeTick') : Math.abs(v) + t('chart.awayTick')) }
                         },
                         x: {
                             grid: {
@@ -2434,7 +2947,7 @@
                                 color: '#555', autoSkip: false, maxRotation: 0,
                                 callback: (val, index) => { const minute = index + 1; return (minute === 1 || minute % 5 === 0) ? minute : ''; }
                             },
-                            title: { display: true, text: 'Mérkőzés percei', color: '#555', font: { weight: 'bold' } }
+                            title: { display: true, text: t('chart.minutes'), color: '#555', font: { weight: 'bold' } }
                         }
                     },
                     plugins: { legend: { labels: { color: '#333', font: { weight: 'bold' } } } }
@@ -2475,23 +2988,23 @@
                     if (t.includes('match-result') || t.includes('team_name')) return t;
                 } catch (e) { /* következő próbálkozás */ }
             }
-            throw new Error('Az MLSZ oldalt nem sikerült automatikusan letölteni (a böngésző biztonsági okból tiltja más oldalak közvetlen olvasását).');
+            throw new Error(t('mlsz.fetchFail'));
         }
 
         async function mlszImport() {
             let url = $('mlszUrl').value.trim();
-            if (!url) return setMlszStatus('Add meg az MLSZ adatbank mérkőzés linkjét.', 'err');
+            if (!url) return setMlszStatus(t('mlsz.enterUrl'), 'err');
             if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-            if (!/mlsz\.hu/i.test(url)) return setMlszStatus('Ez nem MLSZ adatbank link (adatbank.mlsz.hu/match/...).', 'err');
-            setMlszStatus('Betöltés…', 'busy');
+            if (!/mlsz\.hu/i.test(url)) return setMlszStatus(t('mlsz.notMlsz'), 'err');
+            setMlszStatus(t('mlsz.loading'), 'busy');
             try {
                 const html = await fetchMlszHtml(url);
                 const doc = new DOMParser().parseFromString(html, 'text/html');
                 const d = parseMlszDoc(doc);
-                if (!d.home || !d.away) throw new Error('Az oldalon nem találtam mérkőzésadatokat. Biztosan egy mérkőzés oldal linkje?');
+                if (!d.home || !d.away) throw new Error(t('mlsz.noMatch'));
                 applyMlszData(d);
             } catch (err) {
-                setMlszStatus(err.message + '\nHasználd a lenti „Kézi beillesztés” lehetőséget – 10 másodperc az egész.', 'err');
+                setMlszStatus(err.message + '\n' + t('mlsz.usePaste'), 'err');
                 $('mlsz-paste-box').open = true;
             }
         }
@@ -2617,7 +3130,7 @@
             if (d.away) $('awayName').value = d.away;
             if (d.ft) $('ftScoreIn').value = d.ft;
             if (d.ht) $('htScoreIn').value = d.ht;
-            const fmt = (g) => `${g.name}${g.minute ? ' ' + g.minute + "'" : ''}${g.own ? ' (öngól)' : ''}`;
+            const fmt = (g) => `${g.name}${g.minute ? ' ' + g.minute + "'" : ''}${g.own ? ' ' + t('mlsz.ownGoal') : ''}`;
             $('homeScorers').value = d.goals.filter(g => g.side === 'H').map(fmt).join('\n');
             $('awayScorers').value = d.goals.filter(g => g.side === 'V').map(fmt).join('\n');
 
@@ -2626,8 +3139,8 @@
                 if (url && !$(inputId).files[0]) { $(imgId).src = url; $(imgId).classList.remove('hidden'); }
             });
 
-            const filled = [d.date && 'dátum', d.venue && 'helyszín', d.referee && 'játékvezető', (d.home && d.away) && 'csapatok', d.ft && 'eredmény', d.goals.length && `${d.goals.length} gól`, (d.homeLogo || d.awayLogo) && 'címerek'].filter(Boolean);
-            setMlszStatus(`✅ ${d.home} – ${d.away}  ${d.ft || ''}${d.ht ? ' (' + d.ht + ')' : ''}\nKitöltve: ${filled.join(', ')}. Ellenőrizd az adatokat lent.`, 'ok');
+            const filled = [d.date && t('mlsz.f.date'), d.venue && t('mlsz.f.venue'), d.referee && t('mlsz.f.ref'), (d.home && d.away) && t('mlsz.f.teams'), d.ft && t('mlsz.f.score'), d.goals.length && t('mlsz.f.goals', { n: d.goals.length }), (d.homeLogo || d.awayLogo) && t('mlsz.f.crests')].filter(Boolean);
+            setMlszStatus(`✅ ${d.home} – ${d.away}  ${d.ft || ''}${d.ht ? ' (' + d.ht + ')' : ''}\n${t('mlsz.filled', { list: filled.join(', ') })}`, 'ok');
         }
 
         function handleMlszPaste(e) {
@@ -2664,7 +3177,7 @@
                 }
             }
             if (!d || !d.home || !d.away) {
-                setMlszStatus('A beillesztett tartalomban nem találtam mérkőzésadatokat. Az MLSZ mérkőzés oldalán nyomj Ctrl+A, Ctrl+C-t, majd illeszd be újra.', 'err');
+                setMlszStatus(t('mlsz.pasteFail'), 'err');
                 return;
             }
             applyMlszData(d);
@@ -2672,6 +3185,8 @@
 
         $('mlszPaste').addEventListener('paste', handleMlszPaste);
         $('mlszPaste').addEventListener('change', () => { const v = $('mlszPaste').value; if (v.length > 50) processMlszPasted('', v); });
+
+        applyLang(LANG);
     </script>
 </body>
 </html>
