@@ -1053,7 +1053,7 @@
 
         // Tárolt eseménynevek angol megjelenítése (az adat magyar marad)
         const ACTION_EN = {
-            'Kapura lövés': 'Shot on target', 'Gól': 'Goal', 'Szöglet': 'Corner', 'Tám. harmad passz': 'Final third pass',
+            'Kapura lövés': 'Shot', 'Gól': 'Goal', 'Szöglet': 'Corner', 'Tám. harmad passz': 'Final third pass',
             'Les': 'Offside', 'Falt': 'Foul', 'Második félidő': 'Second half', 'Birtoklás váltás': 'Possession change',
             'Sikeres Passz': 'Successful pass', 'Szekvencia Vége': 'Sequence end'
         };
@@ -1252,7 +1252,7 @@ A képernyő alján lévő 💾 ADATOK EXPORTÁLÁSA (CSV) gombbal exportálhato
 
 
 A fájl elején a videó link és a félidők videós kezdőideje szerepel (Video URL, 1st Half Video Start, 2nd Half Video Start), alatta az események táblázata: Module, Match Time, Video Time, Half, Team, Event, Detail, Video Link, Side.
-Az események angol néven szerepelnek (pl. Shot on target, Goal, Corner, Final third pass, Offside, Foul, Successful pass, Sequence end, Possession change, Second half). A saját egyedi címkék azon a néven, ahogy megadtad őket.
+Az események angol néven szerepelnek (pl. Shot, Goal, Corner, Final third pass, Offside, Foul, Successful pass, Sequence end, Possession change, Second half). A saját egyedi címkék azon a néven, ahogy megadtad őket.
 Ha megadtál videó URL-t, a Video Link oszlopban minden eseményhez generálódik egy kattintható link. Csak rákattintasz Excelben, és a videó hajszálpontosan a lövésnél vagy a passznál fog elindulni!
 A Team oszlopban a megadott csapatnév, a Side oszlopban az oldal (Home / Away) szerepel – ez utóbbi alapján ismeri fel a post-match report a csapatokat.
 A program megjegyzi a legutóbb megadott csapatneveket, korosztályt és dátumot, így a következő exportnál már csak jóvá kell hagyni őket.
@@ -1336,7 +1336,7 @@ This guide shows you step by step how to get the most out of the program.
 When you open the program, the main menu greets you, where you can choose what kind of data you want to record.
 
 
-⚽ Basic stats (Field Tilt): For recording classic match events (Shot on target, Goal, Corner, Final third pass, Offside, Foul).
+⚽ Basic stats (Field Tilt): For recording classic match events (Shot, Goal, Corner, Final third pass, Offside, Foul).
 
 
 📊 Possession & passes: A module for measuring possession time and passing. Here you count each team's successful passes and uninterrupted pass sequences.
@@ -1387,7 +1387,7 @@ Enter the module of your choice and select the mode (Live or Post-match).
 Press the green START button (or the Space key). The clock starts (in post-match mode with a video, the video starts too).
 
 
-When an event happens on the pitch, click the matching button or press the letter shown next to the button on your keyboard (e.g. 'Q' for a Home shot on target).
+When an event happens on the pitch, click the matching button or press the letter shown next to the button on your keyboard (e.g. 'Q' for a Home Shot).
 
 
 The recorded event appears immediately with its exact timestamp in the "Recent events" log at the bottom of the screen.
@@ -1487,7 +1487,7 @@ With the 💾 EXPORT DATA (CSV) button at the bottom of the screen you can expor
 
 
 The start of the file contains the video link and the video start times of the halves (Video URL, 1st Half Video Start, 2nd Half Video Start), followed by the event table: Module, Match Time, Video Time, Half, Team, Event, Detail, Video Link, Side.
-Events appear with their English names (e.g. Shot on target, Goal, Corner, Final third pass, Offside, Foul, Successful pass, Sequence end, Possession change, Second half). Your own custom tags appear with the names you gave them.
+Events appear with their English names (e.g. Shot, Goal, Corner, Final third pass, Offside, Foul, Successful pass, Sequence end, Possession change, Second half). Your own custom tags appear with the names you gave them.
 If you entered a video URL, a clickable link is generated for every event in the Video Link column. Just click it in Excel and the video starts exactly at the shot or the pass!
 The Team column contains the team name you entered, the Side column the side (Home / Away) – the post-match report uses the latter to recognise the teams.
 The program remembers the most recently entered team names, age group and date, so at the next export you only need to confirm them.
@@ -1535,7 +1535,7 @@ Left / Right arrow: Seek back / forward 5 seconds (post-match mode only, the vid
 Field Tilt module:
 
 
-Q / U: Shot on target (Home / Away)
+Q / U: Shot (Home / Away)
 
 
 W / I: Goal (Home / Away)
