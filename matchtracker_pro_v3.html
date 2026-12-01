@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Football Tracker Pro v3</title>
+    <style>
+        :root {
+            /* Sötét háttér árnyalatok */
+            --bg: #0a0a0a;
+            --panel: #161616;
+            --border: #2a2a2a;
+            /* Kért Primary Paletta */
+            --primary: #B80F0F; /* Mélyvörös (Hazai) */
+            --secondary: #FFD000; /* Sárga (Vendég / Kiemelések) */
+            --text: #FFFFFF; /* Fehér (Szövegek / Gombok) */
+            /* Kiegészítő funkcionális színek */
+            --warning: #FFD000;
+            --danger: #FF7200;
+            --success: #1e824c;
+            --gray: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            text-align: center;
+        }
+
+        * { box-sizing: border-box; }
+
+        .hidden { display: none !important; }
+
+        /* Általános gombok */
+        .btn-ctrl {
+            padding: 12px 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+            .btn-ctrl:active { transform: scale(0.95); }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Jelvények és billentyű tippek */
+        .badge {
+            background: rgba(0,0,0,0.4);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            margin-left: auto;
+            margin-right: 20px;
+        }
+
+        .hotkey-hint {
+            font-size: 0.75em;
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 2px 4px;
+            border-radius: 4px;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            pointer-events: none;
+        }
+
+        .btn-away .badge { background: rgba(0,0,0,0.15); color: black; }
+        .btn-away .hotkey-hint, #box-away .hotkey-hint { color: rgba(0,0,0,0.6); border-color: rgba(0,0,0,0.3); }
+
+        .view-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+        /* Videóval szélesebb a kódoló felület */
+        #view-tracker.with-video { max-width: 1400px; }
+
+        /* Utólagos mód videóval: hazai gombok | videó + óra | vendég gombok */
+        .stage-side { display: none; }
+        #stage.stage-on {
+            display: grid;
+            grid-template-columns: minmax(190px, 1fr) minmax(0, var(--vcol, 2fr)) minmax(190px, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+            #stage.stage-on .stage-side { display: block; }
+            #stage.stage-on #timer { font-size: 3em; margin: 2px 0; }
+            #stage.stage-on .timer-controls { margin-bottom: 10px; }
+            #stage.stage-on .timer-controls .btn-ctrl { padding: 10px 12px; }
+            #stage.stage-on .pass-col { padding: 10px; }
+        .side-title { font-size: 0.75em; font-weight: bold; letter-spacing: 1px; color: #888; margin: 0 0 6px; }
+
+        .video-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+            .video-toolbar .btn-ctrl { padding: 5px 10px; font-size: 0.8em; background: var(--gray); }
+            .video-toolbar .size-group { display: flex; gap: 4px; align-items: center; font-size: 0.75em; color: #888; }
+            .video-toolbar .size-group button.active { background: var(--text); color: #000; }
+        #video-popped { display: none; padding: 18px 12px; border: 1px dashed #555; border-radius: 8px; color: #bbb; font-size: 0.9em; background: #0d0d0d; }
+        #video-panel.popped #video-popped { display: block; }
+        #video-panel.popped #video-frame-wrap { display: none; }
+        #video-panel.popped .size-group, #stage:not(.stage-on) .size-group { display: none; }
+        #video-panel.popped .video-toolbar { display: none; }
+
+        #sync-toggle { display: block; width: 100%; background: none; border: none; color: #888; font-size: 0.78em; cursor: pointer; text-align: right; padding: 0 2px 4px; }
+        #sync-container.collapsed { display: none !important; }
+
+        /* Főmenü */
+        .menu-btn {
+            width: 100%;
+            padding: 20px;
+            margin: 10px 0;
+            font-size: 1.2em;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+            .menu-btn.ppda { background: var(--secondary); color: black; }
+            .menu-btn.custom { background: var(--text); color: black; }
+            .menu-btn.report { background: transparent; color: var(--text); border: 2px solid var(--text); margin-top: 25px; }
+
+        .config-row { display: flex; gap: 10px; margin-bottom: 10px; }
+            .config-row input, .config-row select {
+                flex: 1; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: white;
+            }
+
+        #custom-tags-list { list-style: none; padding: 0; text-align: left; }
+            #custom-tags-list li {
+                background: var(--border); margin-bottom: 5px; padding: 10px; border-radius: 6px; display: flex; justify-content: space-between;
+            }
+
+        /* Rádiógombok (Élő / Utólagos) */
+        .radio-group {
+            display: flex; justify-content: center; margin-bottom: 15px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+        }
+            .radio-group input { display: none; }
+            .radio-group label {
+                flex: 1; padding: 10px; cursor: pointer; font-weight: bold; font-size: 0.9em; background: var(--bg); color: #888; transition: 0.3s;
+            }
+        #mode-live:checked + label { background: var(--text); color: black; }
+        #mode-post:checked + label { background: var(--text); color: black; }
+
+        .sync-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+            .sync-inputs label { font-size: 0.7em; color: #aaa; display: block; margin-bottom: 4px; }
+            .sync-inputs input, .sync-inputs select {
+                width: 100%; padding: 6px; border-radius: 4px; border: 1px solid var(--gray); background: #000; color: var(--text); font-family: monospace; text-align: center;
+            }
+        .video-src-row { display: flex; gap: 6px; align-items: stretch; }
+            .video-src-row input { flex: 1; }
+        #local-video-info { font-size: 0.75em; color: #aaa; margin-top: 5px; text-align: left; }
+            #local-video-info a { color: var(--secondary); cursor: pointer; margin-left: 8px; }
+
+        /* Beágyazott videó */
+        #video-panel { margin-bottom: 10px; }
+        #video-frame-wrap {
+            position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+        }
+            #video-frame-wrap > iframe, #video-frame-wrap > video, #video-frame-wrap > div {
+                position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+            }
+        #video-msg { font-size: 0.85em; color: var(--secondary); margin-top: 6px; text-align: left; white-space: pre-line; }
+        #video-msg:empty { display: none; }
+        .video-tip { font-size: 0.72em; color: #777; margin-top: 4px; text-align: left; }
+
+        /* Óra és Vezérlők */
+        #timer {
+            font-size: 4em; font-weight: bold; margin: 5px 0; font-variant-numeric: tabular-nums; color: var(--text); cursor: pointer;
+            text-shadow: 0 0 10px rgba(255, 208, 0, 0.2);
+        }
+        #match-clock-sub { font-size: 0.85em; color: #aaa; margin: -4px 0 10px 0; }
+
+        .timer-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+
+        .action-btn {
+            position: relative; width: 100%; padding: 15px 10px; margin-bottom: 10px; font-size: 1em; font-weight: bold; border: none;
+            border-radius: 8px; cursor: pointer; display: flex; align-items: center; transition: 0.1s;
+        }
+            .action-btn:active { transform: scale(0.97); }
+
+        .btn-home { background-color: var(--primary); color: white; }
+        .btn-away { background-color: var(--secondary); color: black; }
+
+        /* PPDA Birtoklás Dobozok */
+        .grid-possession { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .pos-box { padding: 15px; border-radius: 8px; cursor: pointer; opacity: 0.3; border: 3px solid transparent; position: relative; transition: 0.2s; }
+            .pos-box h3 { margin: 0 0 5px 0; font-size: 1.1em; }
+        .active-possession { opacity: 1; border-color: var(--text); box-shadow: 0 0 15px rgba(255, 255, 255, 0.15); transform: scale(1.02); }
+        #box-home { background: var(--primary); color: white; }
+        #box-out { background: var(--gray); color: white; }
+        #box-away { background: var(--secondary); color: black; }
+
+        .pass-col { background: var(--bg); padding: 15px; border-radius: 8px; position: relative; border: 1px solid var(--border); }
+
+        .monitor-panel { background: var(--bg); padding: 10px; border-radius: 8px; margin-top: 20px; text-align: left; border: 1px solid var(--border); }
+
+        #log-list { list-style: none; padding: 0; margin: 0; }
+            #log-list li {
+                display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9em; color: #ddd;
+            }
+            #log-list li.jump { cursor: pointer; }
+            #log-list li.jump:hover { background: #1c1c1c; }
+            #log-list li .jump-ico { color: #666; font-size: 0.85em; padding-right: 6px; }
+
+        /* Statisztika Panel */
+        .stats-panel { background: var(--bg); padding: 15px; border-radius: 8px; margin-top: 20px; border: 1px solid var(--border); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; }
+        .stats-col { background: #111; padding: 10px; border-radius: 6px; border: 1px solid var(--border); }
+            .stats-col h5 { margin: 0 0 10px 0; text-align: center; border-bottom: 1px dashed var(--gray); padding-bottom: 5px; font-size: 1.1em; }
+        .stats-row {
+            display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 6px; border-bottom: 1px solid #222; padding-bottom: 3px; color: #ddd;
+        }
+
+        .export-btn {
+            width: 100%; padding: 15px; margin-top: 15px; font-size: 1.1em; background-color: var(--text); color: black; border: none;
+            border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+            .export-btn:active { transform: scale(0.98); background-color: #e0e0e0; }
+
+        /* ===================== POST-MATCH REPORT – BEÁLLÍTÓ FELÜLET ===================== */
+        #view-report { max-width: 900px; text-align: left; }
+            #view-report .r-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+            #view-report .r-top h3 { margin: 0; color: #888; flex-grow: 1; text-align: center; }
+            #view-report .r-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+            #view-report .input-group { display: flex; flex-direction: column; }
+            #view-report label { font-weight: bold; font-size: 0.82em; margin-bottom: 5px; color: #bbb; }
+            #view-report input[type="text"], #view-report textarea {
+                padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95em; background: var(--bg); color: #fff; font-family: inherit;
+            }
+            #view-report textarea { resize: vertical; }
+            #view-report input[type="file"] { color: #bbb; font-size: 0.85em; padding: 6px 0; }
+            #view-report .section-title { margin: 22px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; color: #fff; font-size: 1.05em; }
+            #view-report .hint { font-size: 0.8em; color: #888; margin: 0 0 10px; }
+            #view-report .mlsz-row { display: flex; gap: 8px; }
+                #view-report .mlsz-row input { flex: 1; }
+            #view-report details { margin-top: 10px; font-size: 0.85em; color: #aaa; }
+                #view-report details summary { cursor: pointer; color: var(--secondary); }
+                #view-report details ol { margin: 8px 0; padding-left: 20px; line-height: 1.5; }
+            #view-report .logo-prev { width: 36px; height: 36px; object-fit: contain; background: #fff; border-radius: 4px; margin-top: 6px; }
+            #view-report .r-buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 18px; }
+        #mlsz-status { font-size: 0.85em; margin-top: 8px; white-space: pre-line; }
+            #mlsz-status.ok { color: #6fd08c; }
+            #mlsz-status.err { color: var(--danger); }
+            #mlsz-status.busy { color: #aaa; }
+        #session-status { font-size: 0.82em; color: #aaa; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
+        #report-error { display: none; background-color: #3a1212; color: #ffb4b4; padding: 15px; border-radius: 8px; border: 1px solid #7a2a2a; margin-top: 20px; font-weight: bold; white-space: pre-wrap; word-wrap: break-word; }
+        #report-warn { display: none; color: var(--secondary); font-size: 0.85em; margin-top: 10px; }
+
+        /* ===================== POST-MATCH REPORT – NYOMTATHATÓ OLDALAK ===================== */
+        #pdf-wrapper { display: none; margin: 25px auto 0; max-width: 794px; background: white; box-shadow: 0 0 20px rgba(0,0,0,0.6); text-align: left; color: #121212; }
+            #pdf-wrapper .pdf-page { width: 100%; min-height: 1050px; background-color: #ffffff; color: #121212; padding: 40px; box-sizing: border-box; position: relative; }
+            #pdf-wrapper .report-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 15px; }
+            #pdf-wrapper .team-block { display: flex; flex-direction: column; align-items: center; width: 30%; }
+            #pdf-wrapper .team-logo { width: 100px; height: 100px; object-fit: contain; margin-bottom: 10px; }
+            #pdf-wrapper .team-name { font-size: 1.8em; font-weight: bold; text-align: center; text-transform: uppercase; color: #333; }
+            #pdf-wrapper .score-block { text-align: center; width: 40%; }
+            #pdf-wrapper .ft-score { font-size: 4em; font-weight: bold; letter-spacing: 5px; margin: 0; color: #000; }
+            #pdf-wrapper .ht-score { font-size: 1.2em; color: #666; margin: 0; }
+            #pdf-wrapper .scorers-container { display: flex; justify-content: space-between; font-size: 0.9em; color: #555; margin-top: 5px; padding: 0 5%; margin-bottom: 20px; }
+            #pdf-wrapper .scorers-home { text-align: right; width: 48%; font-style: italic; }
+            #pdf-wrapper .scorers-away { text-align: left; width: 48%; font-style: italic; }
+            #pdf-wrapper .match-info-bar { text-align: center; font-size: 0.95em; color: #555; padding: 12px; background: #f9f9f9; border-radius: 8px; margin-bottom: 30px; border: 1px solid #eee; font-weight: 500; }
+            #pdf-wrapper .stat-section-title { text-align: center; font-size: 1.2em; text-transform: uppercase; color: #555; margin-bottom: 30px; letter-spacing: 2px; font-weight: bold; }
+            #pdf-wrapper .stat-row { display: flex; align-items: center; margin-bottom: 25px; position: relative; }
+            #pdf-wrapper .stat-name { width: 100%; text-align: center; position: absolute; left: 0; font-size: 1.1em; font-weight: bold; text-transform: uppercase; z-index: 10; color: #333; text-shadow: 0px 0px 5px #fff, 0px 0px 10px #fff; }
+            #pdf-wrapper .stat-val-home { width: 15%; text-align: right; font-size: 1.4em; font-weight: bold; padding-right: 15px; color: #1E88E5; white-space: nowrap; }
+            #pdf-wrapper .stat-val-away { width: 15%; text-align: left; font-size: 1.4em; font-weight: bold; padding-left: 15px; color: #E53935; white-space: nowrap; }
+            #pdf-wrapper .bar-wrapper { width: 70%; display: flex; height: 25px; background-color: #e0e0e0; border-radius: 12px; overflow: hidden; position: relative; }
+            #pdf-wrapper .bar-home { background-color: #1E88E5; height: 100%; display: flex; justify-content: flex-end; align-items: center; }
+            #pdf-wrapper .bar-away { background-color: #E53935; height: 100%; }
+            #pdf-wrapper .ppda-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 20px; margin-top: 50px; background: #f9f9f9; padding: 25px; border-radius: 12px; border: 1px solid #ddd; }
+            #pdf-wrapper .ppda-box { text-align: center; }
+            #pdf-wrapper .ppda-title { font-size: 1.1em; color: #666; text-transform: uppercase; margin-bottom: 5px; font-weight: bold; }
+            #pdf-wrapper .ppda-val { font-size: 2.5em; font-weight: bold; }
+            #pdf-wrapper .ppda-val.home { color: #1E88E5; }
+            #pdf-wrapper .ppda-val.away { color: #E53935; }
+            #pdf-wrapper .chart-container { width: 100%; height: 500px; margin-top: 40px; background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #ddd; box-sizing: border-box; }
+            #pdf-wrapper .chart-title { text-align: center; font-size: 1.5em; font-weight: bold; margin-bottom: 10px; color: #121212; text-transform: uppercase; }
+            #pdf-wrapper .chart-subtitle { text-align: center; font-size: 1em; color: #666; margin-bottom: 20px; }
+
+        @media print {
+            @page { margin: 10mm; size: A4 portrait; }
+            body { background-color: white !important; margin: 0; padding: 0; }
+            body > *:not(#pdf-wrapper) { display: none !important; }
+            #pdf-wrapper { display: block !important; box-shadow: none; max-width: 100%; margin: 0; padding: 0; }
+            #pdf-wrapper .pdf-page { page-break-after: always; padding: 0 !important; height: auto !important; min-height: auto !important; }
+            #pdf-wrapper .pdf-page:last-child { page-break-after: auto !important; }
+            #pdf-wrapper .stat-row, #pdf-wrapper .chart-container, #pdf-wrapper .ppda-container, #pdf-wrapper .match-info-bar, #pdf-wrapper .report-header { page-break-inside: avoid; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body onbeforeunload="return 'Biztosan elhagyod az oldalt?'">
+
+    <div id="view-menu" class="view-container">
+        <h2>Modul kiválasztása</h2>
+        <button class="menu-btn" onclick="initModule('fieldtilt')">⚽ Alap statisztika (Field Tilt)</button>
+        <button class="menu-btn ppda" onclick="initModule('ppda')">📊 Labdabirtoklás (PPDA)</button>
+        <button class="menu-btn custom" onclick="showCustomConfig()">⚙️ Egyedi Kódoló Panel</button>
+        <button class="menu-btn report" onclick="openReport()">📄 Post-match report generálása</button>
+    </div>
+
+    <div id="view-config" class="view-container hidden">
+        <h2>Egyedi Címkék Beállítása</h2>
+        <div class="config-row">
+            <input type="text" id="custom-name" placeholder="Esemény neve (pl. Lövés)">
+            <input type="text" id="custom-hotkey" placeholder="Gomb (pl. A)" maxlength="1" style="text-transform: uppercase;">
+            <select id="custom-team">
+                <option value="Hazai">Hazai</option>
+                <option value="Vendég">Vendég</option>
+            </select>
+            <button class="btn-ctrl" style="background: var(--success);" onclick="addCustomTag()">Hozzáad</button>
+        </div>
+        <ul id="custom-tags-list"></ul>
+        <div class="grid-2" style="margin-top: 20px;">
+            <button class="btn-ctrl" style="background: var(--gray);" onclick="saveConfig()">Mentés fájlba</button>
+            <button class="btn-ctrl" style="background: var(--gray);" onclick="document.getElementById('file-upload').click()">Betöltés fájlból</button>
+            <input type="file" id="file-upload" class="hidden" accept=".json" onchange="loadConfig(event)">
+        </div>
+        <button class="menu-btn custom" style="margin-top: 20px;" onclick="initModule('custom')">Tovább a meccshez ➔</button>
+        <button class="btn-ctrl" style="width: 100%; background: var(--text); color: black; margin-top: 10px;" onclick="switchView('view-menu')">Vissza</button>
+    </div>
+
+    <div id="view-tracker" class="view-container hidden">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="backToMenu()">🔙 Menü</button>
+            <h3 id="module-title" style="margin: 0; color: #888; flex-grow: 1; text-align: center;">MODUL</h3>
+            <div style="display: flex; gap: 5px;">
+                <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="saveModuleProject()">💾 Projekt mentése</button>
+                <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="document.getElementById('module-upload').click()">📂 Betöltés</button>
+                <input type="file" id="module-upload" class="hidden" accept=".json" onchange="loadModuleProject(event)">
+                <button class="btn-ctrl" style="background: #ff0000;color: #ffffff; padding: 5px 10px;" onclick="fullReset()">RESET</button>
+            </div>
+        </div>
+
+        <div class="radio-group">
+            <input type="radio" id="mode-live" name="match-mode" value="live" checked onchange="handleModeChange()">
+            <label for="mode-live">🔴 ÉLŐ</label>
+            <input type="radio" id="mode-post" name="match-mode" value="post" onchange="handleModeChange()">
+            <label for="mode-post">🎬 UTÓLAGOS</label>
+        </div>
+
+        <button id="sync-toggle" class="hidden" onclick="toggleSyncPanel()">⚙ Videó / szinkron beállítások ▲</button>
+        <div id="sync-container" class="sync-inputs hidden">
+            <div><label>1. félidő videó start</label><input type="text" id="sync-h1" value="00:00" onchange="saveSync()"></div>
+            <div><label>2. félidő videó start</label><input type="text" id="sync-h2" value="45:00" onchange="saveSync()"></div>
+            <div>
+                <label>Lejátszási sebesség</label>
+                <select id="speedSelect" onchange="updateSpeed()">
+                    <option value="1">1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="1.75">1.75x</option>
+                    <option value="2">2.0x</option>
+                </select>
+            </div>
+            <div style="grid-column: span 3;">
+                <label>Videó URL (YouTube link vagy közvetlen mp4/webm link)</label>
+                <div class="video-src-row">
+                    <input type="text" id="video-url" value="" placeholder="https://www.youtube.com/watch?v=..." onchange="saveSync()" style="text-align: left;">
+                    <button class="btn-ctrl" style="background: var(--gray); padding: 6px 10px; font-size: 0.8em; white-space: nowrap;" onclick="document.getElementById('local-video').click()" title="Gépen lévő videófájl megnyitása">📁 Helyi videó</button>
+                    <input type="file" id="local-video" class="hidden" accept="video/*" onchange="loadLocalVideo(event)">
+                </div>
+                <div id="local-video-info" class="hidden"></div>
+            </div>
+        </div>
+
+        <div id="stage">
+            <div id="stage-left" class="stage-side"><div class="side-title" style="color: var(--primary);">HAZAI</div><div id="stage-left-slot"></div></div>
+
+            <div id="stage-center">
+                <div id="video-panel" class="hidden">
+                    <div id="video-frame-wrap"></div>
+                    <div id="video-popped">📺 A videó külön ablakban fut.<br><button class="btn-ctrl" style="background: var(--gray); padding: 6px 12px; margin-top: 8px; font-size: 0.85em;" onclick="closeVideoPopup(true)">↩ Videó visszahozása ide</button></div>
+                    <div class="video-toolbar">
+                        <button class="btn-ctrl" onclick="popOutVideo()" title="Videó megnyitása külön ablakban (pl. másik képernyőn)">⧉ Videó külön ablakban</button>
+                        <div class="size-group">Méret:
+                            <button class="btn-ctrl" data-size="s" onclick="setVideoSize('s')">Kicsi</button>
+                            <button class="btn-ctrl" data-size="m" onclick="setVideoSize('m')">Közepes</button>
+                            <button class="btn-ctrl" data-size="l" onclick="setVideoSize('l')">Nagy</button>
+                        </div>
+                    </div>
+                    <div id="video-msg"></div>
+                </div>
+
+                <div style="text-align: center;">
+                    <div id="timer" onclick="editTimeManual()">00:00</div>
+                    <div id="match-clock-sub" class="hidden"></div>
+                    <div id="seek-container" class="hidden" style="margin-bottom: 10px;">
+                        <button class="btn-ctrl" style="background: var(--gray); padding: 5px 15px;" onclick="seekTime(-5)">-5 mp (←)</button>
+                        <button class="btn-ctrl" style="background: var(--gray); padding: 5px 15px;" onclick="seekTime(5)">+5 mp (→)</button>
+                    </div>
+                </div>
+
+                <div class="timer-controls">
+                    <button id="btn-start" class="btn-ctrl" style="background: var(--success); width: 160px;" onclick="toggleTimer()">START</button>
+                    <button id="btn-h2" class="btn-ctrl" style="background: var(--text);color: #000000;" onclick="startSecondHalf()">MÁSODIK FÉLIDŐ START (45:00)</button>
+                    <button id="btn-end" class="btn-ctrl" style="background: var(--text); color: #000000" onclick="endMatch()">MECCS VÉGE</button>
+                </div>
+            </div>
+
+            <div id="stage-right" class="stage-side"><div class="side-title" style="color: var(--secondary);">VENDÉG</div><div id="stage-right-slot"></div></div>
+        </div>
+
+        <div id="container-fieldtilt" class="grid-2 hidden"></div>
+        <div id="container-custom" class="grid-2 hidden"></div>
+
+        <div id="container-ppda" class="hidden">
+            <div class="grid-possession">
+                <div class="pos-box" id="box-home" onclick="setPossession('hazai')"><span class="hotkey-hint">1</span><h3>Hazai</h3><div id="time-home">00:00</div></div>
+                <div class="pos-box" id="box-out" onclick="setPossession('kint')"><span class="hotkey-hint">2</span><h3>Játékon Kívül</h3><div id="time-out">00:00</div></div>
+                <div class="pos-box" id="box-away" onclick="setPossession('vendeg')"><span class="hotkey-hint">3</span><h3>Vendég</h3><div id="time-away">00:00</div></div>
+            </div>
+            <div class="grid-2" id="ppda-pass-grid">
+                <div class="pass-col" id="ppda-col-home">
+                    <button class="action-btn" style="background: var(--primary); color: var(--text);" onclick="addPass('hazai')">Sikeres Passz <span class="hotkey-hint">Q</span></button>
+                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('hazai')">Szekvencia Vége <span class="hotkey-hint">A</span></button>
+                    <div style="font-size:0.9em;">Jelenlegi szekvencia: <strong id="seq-home" style="color:var(--warning)">0</strong></div>
+                </div>
+                <div class="pass-col" id="ppda-col-away">
+                    <button class="action-btn" style="background: var(--secondary);" onclick="addPass('vendeg')">Sikeres Passz <span class="hotkey-hint">E</span></button>
+                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('vendeg')">Szekvencia Vége <span class="hotkey-hint">D</span></button>
+                    <div style="font-size:0.9em;">Jelenlegi szekvencia: <strong id="seq-away" style="color:var(--warning)">0</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="monitor-panel">
+            <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+                <span>Legutóbbi események</span>
+                <button class="btn-ctrl" style="background: var(--text); color: black; padding: 5px 10px; font-size: 0.85em;" onclick="undoLastEvent()">↩ VISSZAVONÁS (Z)</button>
+            </h4>
+            <ul id="log-list"></ul>
+        </div>
+
+        <div id="stats-panel" class="stats-panel hidden">
+            <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px; text-align: center;">📊 Mérkőzés Eredmények</h4>
+            <div id="stats-content"></div>
+        </div>
+
+        <button class="export-btn" onclick="exportData()">💾 ADATOK EXPORTÁLÁSA (CSV)</button>
+    </div>
+
+    <!-- ===================== POST-MATCH REPORT NÉZET ===================== -->
+    <div id="view-report" class="view-container hidden">
+        <div class="r-top">
+            <button class="btn-ctrl" style="background: var(--gray); padding: 5px 10px;" onclick="switchView('view-menu')">🔙 Menü</button>
+            <h3>POST-MATCH REPORT</h3>
+            <span style="width: 70px;"></span>
+        </div>
+
+        <h3 class="section-title">1. MLSZ adatbank (automatikus kitöltés)</h3>
+        <div class="mlsz-row">
+            <input type="text" id="mlszUrl" placeholder="https://adatbank.mlsz.hu/match/...">
+            <button class="btn-ctrl" style="background: var(--success); padding: 8px 14px;" onclick="mlszImport()">Adatok betöltése</button>
+        </div>
+        <div id="mlsz-status"></div>
+        <details id="mlsz-paste-box">
+            <summary>Kézi beillesztés – ha az automatikus betöltés nem sikerül</summary>
+            <ol>
+                <li>Nyisd meg az MLSZ adatbank mérkőzés oldalát a böngészőben.</li>
+                <li>Nyomd meg a <b>Ctrl+A</b>, majd a <b>Ctrl+C</b> billentyűket (minden kijelölése és másolása).</li>
+                <li>Kattints az alábbi mezőbe és nyomd meg a <b>Ctrl+V</b>-t – a mezők automatikusan kitöltődnek.</li>
+            </ol>
+            <textarea id="mlszPaste" rows="3" style="width: 100%;" placeholder="Ide illeszd be az MLSZ oldal tartalmát (Ctrl+V)…"></textarea>
+        </details>
+
+        <h3 class="section-title">2. Statisztikai adatok</h3>
+        <div id="session-status"></div>
+        <p class="hint">Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és PPDA modul). Feltöltött CSV esetén a fájl az elsődleges.</p>
+        <div class="r-grid">
+            <div class="input-group">
+                <label>Alap Statisztika CSV (lövések, tám. passzok):</label>
+                <input type="file" id="csvFile" accept=".csv">
+            </div>
+            <div class="input-group">
+                <label>Birtoklás és PPDA CSV (labdabirtoklás, passzok):</label>
+                <input type="file" id="csvPossession" accept=".csv">
+            </div>
+        </div>
+
+        <h3 class="section-title">3. Mérkőzés alapadatai</h3>
+        <div class="r-grid">
+            <div class="input-group"><label>Bajnokság / Forduló:</label><input type="text" id="championship" placeholder="Pl: NB II. – 12. forduló"></div>
+            <div class="input-group"><label>Dátum / Kezdés:</label><input type="text" id="matchDate" placeholder="Pl: 2026-03-13 17:00"></div>
+            <div class="input-group"><label>Helyszín:</label><input type="text" id="matchLocation" placeholder="Pl: Szeged, Városi Stadion"></div>
+            <div class="input-group"><label>Játékvezető:</label><input type="text" id="referee" placeholder="(nem kötelező)"></div>
+        </div>
+
+        <h3 class="section-title">4. Csapatok és eredmény</h3>
+        <div class="r-grid">
+            <div class="input-group"><label>Hazai csapat neve:</label><input type="text" id="homeName" value="HAZAI FC"></div>
+            <div class="input-group"><label>Vendég csapat neve:</label><input type="text" id="awayName" value="VENDÉG FC"></div>
+            <div class="input-group">
+                <label>Hazai címer (kép):</label>
+                <input type="file" id="homeLogo" accept="image/*" onchange="previewLogo('homeLogo','homeLogoPrev')">
+                <img id="homeLogoPrev" class="logo-prev hidden" alt="">
+            </div>
+            <div class="input-group">
+                <label>Vendég címer (kép):</label>
+                <input type="file" id="awayLogo" accept="image/*" onchange="previewLogo('awayLogo','awayLogoPrev')">
+                <img id="awayLogoPrev" class="logo-prev hidden" alt="">
+            </div>
+            <div class="input-group"><label>Végeredmény (pl. 2 - 1):</label><input type="text" id="ftScoreIn" placeholder="üresen: a kódolt gólokból"></div>
+            <div class="input-group"><label>Félidei eredmény (pl. 1 - 1):</label><input type="text" id="htScoreIn" placeholder="üresen: a kódolt gólokból"></div>
+            <div class="input-group"><label>Hazai gólszerzők (soronként):</label><textarea id="homeScorers" rows="3" placeholder="Pl: Kiss Péter 23'"></textarea></div>
+            <div class="input-group"><label>Vendég gólszerzők (soronként):</label><textarea id="awayScorers" rows="3" placeholder="Pl: Nagy Ádám 67'"></textarea></div>
+        </div>
+
+        <div class="r-buttons">
+            <button class="btn-ctrl" style="background: var(--gray);" onclick="generateReport(false)">👁 Előnézet</button>
+            <button class="btn-ctrl" style="background: var(--primary);" onclick="generateReport(true)">Jelentés elkészítése &amp; mentés PDF-be</button>
+        </div>
+        <div id="report-warn"></div>
+        <div id="report-error"></div>
+    </div>
+
+    <div id="pdf-wrapper">
+        <div class="pdf-page" id="page1">
+            <div class="match-info-bar" id="renderMatchInfo"></div>
+
+            <div class="report-header">
+                <div class="team-block">
+                    <img id="renderHomeLogo" class="team-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Hazai">
+                    <div class="team-name" id="renderHomeName">Hazai</div>
+                </div>
+                <div class="score-block">
+                    <div class="ft-score" id="renderFtScore">0 - 0</div>
+                    <div class="ht-score">FÉLIDŐ: <span id="renderHtScore">0 - 0</span></div>
+                </div>
+                <div class="team-block">
+                    <img id="renderAwayLogo" class="team-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Vendég">
+                    <div class="team-name" id="renderAwayName">Vendég</div>
+                </div>
+            </div>
+            <div class="scorers-container" id="renderScorers">
+                <div class="scorers-home" id="renderHomeScorers"></div>
+                <div class="scorers-away" id="renderAwayScorers"></div>
+            </div>
+
+            <div class="stat-section-title">Mérkőzés Statisztika <br> <span style="font-size: 0.6em; color: #888;">Összesen (I. Félidő)</span></div>
+            <div id="bar-stats-container"></div>
+
+            <div class="ppda-container" id="ppdaBlock">
+                <div class="ppda-box">
+                    <div class="ppda-title">Hazai PPDA</div>
+                    <div class="ppda-val home" id="renderHomePPDA">-</div>
+                </div>
+                <div class="ppda-box">
+                    <div class="ppda-title">Vendég PPDA</div>
+                    <div class="ppda-val away" id="renderAwayPPDA">-</div>
+                </div>
+                <div class="ppda-box">
+                    <div class="ppda-title">Hazai Leg. Passz Szekvencia</div>
+                    <div class="ppda-val home" id="renderHomeMaxSeq">-</div>
+                </div>
+                <div class="ppda-box">
+                    <div class="ppda-title">Vendég Leg. Passz Szekvencia</div>
+                    <div class="ppda-val away" id="renderAwayMaxSeq">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pdf-page" id="page2">
+            <div class="chart-title">Területi Dominancia (Field Tilt)</div>
+            <div class="chart-subtitle">10 perces mozgó átlag. Pozitív tartomány = Hazai fölény, Negatív tartomány = Vendég fölény.</div>
+            <div class="chart-container">
+                <canvas id="fieldTiltChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PIN = "1234";
+        const $ = (id) => document.getElementById(id);
+
+        function getDefaultModuleState(isPPDA = false) {
+            return {
+                matchSeconds: 0,
+                isH2: false,
+                preH2Seconds: 0,
+                preH2Ref: 0,
+                eventsLog: [],
+                liveStartTimeRef: 0,
+                timerRunning: false,
+                possession: 'kint',
+                syncH1: "00:00",
+                syncH2: "45:00",
+                videoUrl: "",
+                playbackSpeed: "1",
+                statsPPDA: isPPDA ? { passes: { hazai: 0, vendeg: 0 }, currentSeq: { hazai: 0, vendeg: 0 }, sequences: { hazai: [], vendeg: [] }, transitions: 0 } : null
+            };
+        }
+
+        let state = {
+            module: null,
+            mode: 'live',
+            customTags: [],
+            matchMeta: {},
+            modules: {
+                fieldtilt: getDefaultModuleState(),
+                ppda: getDefaultModuleState(true),
+                custom: getDefaultModuleState()
+            }
+        };
+
+        let timerInterval = null;
+        let wakeLock = null;
+
+        function cur() { return state.module ? state.modules[state.module] : null; }
+        function isTrackerVisible() { return !$('view-tracker').classList.contains('hidden'); }
+
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try { wakeLock = await navigator.wakeLock.request('screen'); } catch (err) { }
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock !== null) {
+                wakeLock.release().then(() => { wakeLock = null; });
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                const anyRunning = Object.values(state.modules).some(mod => mod.timerRunning);
+                if (anyRunning) requestWakeLock();
+            }
+        });
+
+        let playbackSpeed = 1;
+
+        const defaultFieldTilt = [
+            { name: 'Kapura lövés', team: 'Hazai', hotkey: 'Q' }, { name: 'Kapura lövés', team: 'Vendég', hotkey: 'U' },
+            { name: 'Gól', team: 'Hazai', hotkey: 'W' }, { name: 'Gól', team: 'Vendég', hotkey: 'I' },
+            { name: 'Szöglet', team: 'Hazai', hotkey: 'E' }, { name: 'Szöglet', team: 'Vendég', hotkey: 'O' },
+            { name: 'Tám. harmad passz', team: 'Hazai', hotkey: 'A' }, { name: 'Tám. harmad passz', team: 'Vendég', hotkey: 'J' },
+            { name: 'Les', team: 'Hazai', hotkey: 'S' }, { name: 'Les', team: 'Vendég', hotkey: 'K' },
+            { name: 'Falt', team: 'Hazai', hotkey: 'D' }, { name: 'Falt', team: 'Vendég', hotkey: 'L' }
+        ];
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-container').forEach(v => v.classList.add('hidden'));
+            $(viewId).classList.remove('hidden');
+            // A nyomtatható report csak a report nézetben látszik
+            if (viewId !== 'view-report') $('pdf-wrapper').style.display = 'none';
+        }
+
+        function showCustomConfig() {
+            switchView('view-config');
+            renderCustomTags();
+        }
+
+        function backToMenu() {
+            // Utólagos módban a videót megállítjuk és lezárjuk
+            const m = cur();
+            if (m && videoDriven()) {
+                vpPause();
+                m.timerRunning = false;
+                saveState();
+            }
+            closeVideoPopup(false);
+            vpClear();
+            switchView('view-menu');
+            applyLayout();
+        }
+
+        function initModule(mod) {
+            if (mod === 'custom' && state.customTags.length === 0) {
+                alert("Adj hozzá legalább egy címkét!"); return;
+            }
+
+            const saved = localStorage.getItem('pro_tracker_state_hu_v2');
+
+            if (saved && !window.hasLoadedSave) {
+                const parsed = JSON.parse(saved);
+                let hasData = Object.values(parsed.modules).some(m => m.eventsLog.length > 0 || m.matchSeconds > 0);
+
+                if (hasData) {
+                    if (confirm("Szeretnéd folytatni az elmentett munkameneteket?")) {
+                        Object.assign(state, parsed);
+                        if (!state.matchMeta) state.matchMeta = {};
+                        if (state.mode === 'post') $('mode-post').checked = true;
+                        else $('mode-live').checked = true;
+
+                        if (Object.values(state.modules).some(m => m.timerRunning)) {
+                            timerInterval = setInterval(globalTick, 1000 / playbackSpeed);
+                        }
+                    }
+                }
+                window.hasLoadedSave = true;
+            }
+            window.hasLoadedSave = true;
+
+            state.module = mod;
+            const m = state.modules[mod];
+            let moduleTitle = mod === 'fieldtilt' ? "MECCS ESEMÉNYEK" : (mod === 'ppda' ? "PPDA & BIRTOKLÁS" : "EGYEDI");
+            $('module-title').innerText = moduleTitle;
+
+            $('sync-h1').value = m.syncH1 || "00:00";
+            $('sync-h2').value = m.syncH2 || "45:00";
+            $('video-url').value = m.videoUrl || "";
+            $('speedSelect').value = m.playbackSpeed || "1";
+            updateSpeed(true);
+
+            $('container-fieldtilt').classList.add('hidden');
+            $('container-ppda').classList.add('hidden');
+            $('container-custom').classList.add('hidden');
+
+            if (mod === 'fieldtilt') buildEventGrid('container-fieldtilt', defaultFieldTilt);
+            if (mod === 'custom') buildEventGrid('container-custom', state.customTags);
+            if (mod === 'ppda') { $('container-ppda').classList.remove('hidden'); updatePPDA_UI(); }
+
+            handleModeChange(true);
+            updateStartBtnUI();
+            updateTimerDisplay();
+            renderLog();
+            updateStatsUI();
+            switchView('view-tracker');
+
+            if (m.isH2) $('btn-h2').classList.add('hidden');
+            else $('btn-h2').classList.remove('hidden');
+
+            vpLoadFromModule(true);
+            applyLayout();
+            saveState();
+        }
+
+        function buildEventGrid(containerId, tags) {
+            returnStageChildren();
+            const container = $(containerId);
+            container.innerHTML = '<div class="home-col" id="col-home-' + containerId + '"></div><div class="away-col" id="col-away-' + containerId + '"></div>';
+            const colH = $('col-home-' + containerId);
+            const colA = $('col-away-' + containerId);
+
+            tags.forEach(t => {
+                const btn = document.createElement('button');
+                btn.className = `action-btn ${t.team === 'Hazai' ? 'btn-home' : 'btn-away'}`;
+                btn.innerHTML = `${t.name} <span class="hotkey-hint">${t.hotkey}</span> <span class="badge" data-tag="${t.name}" data-team="${t.team}">0</span>`;
+                btn.onclick = () => logStandardEvent(t.team, t.name);
+                if (t.team === 'Hazai') colH.appendChild(btn); else colA.appendChild(btn);
+            });
+            container.classList.remove('hidden');
+            updateBadges();
+        }
+
+        function addCustomTag() {
+            const name = $('custom-name').value.trim();
+            const hk = $('custom-hotkey').value.trim().toUpperCase();
+            const team = $('custom-team').value;
+            if (!name || !hk) return alert("Név és gomb kötelező!");
+            if (hk === 'Z') return alert("A 'Z' billentyű foglalt a visszavonáshoz!");
+            state.customTags.push({ name, hotkey: hk, team });
+            $('custom-name').value = '';
+            $('custom-hotkey').value = '';
+            renderCustomTags();
+        }
+
+        function renderCustomTags() {
+            const list = $('custom-tags-list'); list.innerHTML = '';
+            state.customTags.forEach((t, i) => {
+                list.innerHTML += `<li><span><b>[${t.hotkey}]</b> ${t.team} - ${t.name}</span> <button class="btn-delete-log" onclick="state.customTags.splice(${i}, 1); renderCustomTags();">X</button></li>`;
+            });
+        }
+
+        function saveConfig() {
+            const blob = new Blob([JSON.stringify(state.customTags)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'egyedi_cimkek.json'; a.click();
+        }
+
+        function loadConfig(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try { state.customTags = JSON.parse(e.target.result); renderCustomTags(); }
+                catch { alert("Hibás fájl!"); }
+            };
+            reader.readAsText(file);
+        }
+
+        // Hibatűrő parser az idő beviteléhez
+        function timeToSeconds(timeStr, defaultValue = 0) {
+            if (!timeStr) return defaultValue;
+            const parts = timeStr.trim().split(/[^0-9]+/);
+            if (parts.length === 0 || parts[0] === "") return defaultValue;
+            const m = parseInt(parts[0]) || 0;
+            const s = parts.length > 1 ? (parseInt(parts[1]) || 0) : 0;
+            return (m * 60) + s;
+        }
+
+        function formatTime(s) {
+            s = Math.max(0, Math.floor(s || 0));
+            const m = Math.floor(s / 60); const sec = s % 60;
+            return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        // Folyamatos időformátum PowerBI miatt
+        function getMatchTimeLabel(sec, isH2) {
+            return formatTime(sec);
+        }
+
+        // Videó idő (Footage Time) kiszámítása
+        function getFootageSeconds(m) {
+            const h1Sync = timeToSeconds(m.syncH1 || "00:00", 0);
+            const h2Sync = timeToSeconds(m.syncH2 || "45:00", 2700);
+            return m.isH2 ? (h2Sync + (m.matchSeconds - 2700)) : (h1Sync + m.matchSeconds);
+        }
+
+        // Videó időből meccs idő visszaszámítása
+        function getMatchSecondsFromFootage(footageSec, m) {
+            const h1Sync = timeToSeconds(m.syncH1 || "00:00", 0);
+            const h2Sync = timeToSeconds(m.syncH2 || "45:00", 2700);
+            if (m.isH2) {
+                return 2700 + (footageSec - h2Sync);
+            } else {
+                return footageSec - h1Sync;
+            }
+        }
+
+        // Modul szintű projekt mentés
+        function saveModuleProject() {
+            if (!state.module) return;
+            const exportData = {
+                moduleName: state.module,
+                mode: state.mode,
+                moduleData: state.modules[state.module],
+                customTags: state.module === 'custom' ? state.customTags : []
+            };
+            const blob = new Blob([JSON.stringify(exportData)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+
+            const today = new Date();
+            const dateStr = today.getFullYear() + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
+
+            a.download = `tracker_projekt_${state.module}_${dateStr}.json`;
+            a.click();
+        }
+
+        // Modul szintű projekt betöltés (Automatikusan Utólagos módban)
+        function loadModuleProject(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+
+                    if (!parsed.moduleName || !parsed.moduleData) throw new Error("Érvénytelen fájl");
+
+                    if (parsed.moduleName !== state.module) {
+                        alert(`Hiba: Ez a fájl a(z) ${parsed.moduleName.toUpperCase()} modulhoz készült, de te most a(z) ${state.module.toUpperCase()} modulban vagy!`);
+                        $('module-upload').value = '';
+                        return;
+                    }
+
+                    if (confirm(`Biztosan betöltöd a(z) ${state.module.toUpperCase()} modul korábbi mentését? Ez felülírja a jelenlegi adataidat ebben a modulban!`)) {
+                        state.modules[state.module] = parsed.moduleData;
+
+                        // Fájlból betöltött projekt automatikusan UTÓLAGOS módban nyílik meg, megállított órával
+                        state.mode = 'post';
+                        state.modules[state.module].timerRunning = false;
+
+                        if (state.module === 'custom' && parsed.customTags && parsed.customTags.length > 0) {
+                            state.customTags = parsed.customTags;
+                            buildEventGrid('container-custom', state.customTags);
+                        }
+
+                        $('mode-post').checked = true;
+                        $('sync-h1').value = parsed.moduleData.syncH1 || "00:00";
+                        $('sync-h2').value = parsed.moduleData.syncH2 || "45:00";
+                        $('video-url').value = parsed.moduleData.videoUrl || "";
+                        $('speedSelect').value = parsed.moduleData.playbackSpeed || "1";
+                        updateSpeed(true);
+
+                        $('btn-h2').classList.toggle('hidden', parsed.moduleData.isH2);
+
+                        $('seek-container').classList.remove('hidden');
+                        $('sync-container').classList.remove('hidden');
+                        $('match-clock-sub').classList.remove('hidden');
+
+                        updateStartBtnUI();
+                        updateTimerDisplay();
+                        renderLog();
+                        updateBadges();
+                        if (state.module === 'ppda') updatePPDA_UI();
+                        updateStatsUI();
+
+                        if (!Object.values(state.modules).some(mod => mod.timerRunning)) {
+                            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+                            if (typeof releaseWakeLock === 'function') releaseWakeLock();
+                        }
+
+                        saveState();
+                        vpLoadFromModule(true);
+                        alert("Modul adatai sikeresen betöltve! A kódolás Utólagos módban folytatható.");
+                    }
+                }
+                catch (err) {
+                    alert("Hibás vagy érvénytelen projekt fájl!");
+                }
+                $('module-upload').value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function handleModeChange(isRestoring = false) {
+            const isPost = $('mode-post').checked;
+            const newMode = isPost ? 'post' : 'live';
+
+            if (!state.module) {
+                state.mode = newMode;
+                return;
+            }
+
+            const m = state.modules[state.module];
+            let hasData = m.eventsLog.length > 0 || m.matchSeconds > 0;
+
+            if (!isRestoring && hasData && newMode !== state.mode) {
+                if (prompt(`Biztosan módot váltasz? Ez törli a(z) ${state.module.toUpperCase()} modul minden adatát! Kód: ${PIN}`) === PIN) {
+                    const isPPDA = state.module === 'ppda';
+                    state.modules[state.module] = getDefaultModuleState(isPPDA);
+                    delete VP.localByModule[state.module];
+
+                    $('sync-h1').value = "00:00";
+                    $('sync-h2').value = "45:00";
+                    $('video-url').value = "";
+                    $('speedSelect').value = "1";
+                    updateSpeed(true);
+
+                    $('btn-h2').classList.remove('hidden');
+                    updateTimerDisplay();
+                    renderLog();
+                    updateBadges();
+                    if (state.module === 'ppda') updatePPDA_UI();
+                    updateStatsUI();
+
+                    if (!Object.values(state.modules).some(mod => mod.timerRunning)) {
+                        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+                        if (typeof releaseWakeLock === 'function') releaseWakeLock();
+                    }
+                } else {
+                    $(`mode-${state.mode}`).checked = true;
+                    return;
+                }
+            }
+
+            state.mode = newMode;
+
+            updateStartBtnUI();
+            $('seek-container').classList.toggle('hidden', state.mode === 'live');
+            $('sync-container').classList.toggle('hidden', state.mode === 'live');
+            $('match-clock-sub').classList.toggle('hidden', state.mode === 'live');
+            $('sync-toggle').classList.toggle('hidden', state.mode === 'live');
+            if (!isRestoring) {
+                if (state.mode === 'post') vpLoadFromModule(true); else { closeVideoPopup(false); vpClear(); }
+            }
+            applyLayout();
+            updateTimerDisplay();
+            renderLog();
+            saveState();
+        }
+
+        function toggleTimer() {
+            const m = cur();
+            // Utólagos mód + videó: a START/SZÜNET a videót indítja/állítja meg, az óra követi
+            if (state.mode === 'post' && videoDriven()) {
+                if (vpPlaying()) { vpPause(); m.timerRunning = false; }
+                else { vpPlay(); m.timerRunning = true; requestWakeLock(); }
+                updateStartBtnUI(); saveState();
+                return;
+            }
+            if (m.timerRunning) {
+                if (state.mode === 'live') return alert("Élő módban az óra nem állítható meg!");
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            const m = cur();
+            if (m.timerRunning) return;
+            m.timerRunning = true;
+
+            if (state.mode === 'live') {
+                if (!m.liveStartTimeRef) m.liveStartTimeRef = Date.now() - (m.matchSeconds * 1000);
+            }
+
+            updateStartBtnUI();
+            if (!timerInterval) timerInterval = setInterval(globalTick, 1000 / playbackSpeed);
+            requestWakeLock();
+            saveState();
+        }
+
+        function stopTimer() {
+            const m = cur();
+            m.timerRunning = false;
+            updateStartBtnUI();
+
+            let anyRunning = Object.values(state.modules).some(mod => mod.timerRunning);
+            if (!anyRunning) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                releaseWakeLock();
+            }
+            saveState();
+        }
+
+        function endMatch() {
+            if (confirm("Biztosan befejezed a kódolást? Az óra leáll és indul az exportálás.")) {
+                const m = cur();
+                if (state.mode === 'post' && videoDriven()) { vpPause(); m.timerRunning = false; updateStartBtnUI(); }
+                if (m.timerRunning) stopTimer();
+                exportData();
+            }
+        }
+
+        function updateStartBtnUI() {
+            if (!state.module) return;
+            const m = cur();
+            const btn = $('btn-start');
+
+            if (m.timerRunning) {
+                btn.innerText = (state.mode === 'live') ? "ÉLŐ - FUT..." : "SZÜNET";
+                btn.style.background = "#e67e22";
+            } else {
+                btn.innerText = "START";
+                btn.style.background = "var(--success)";
+            }
+        }
+
+        function globalTick() {
+            let anyRunning = false;
+            Object.entries(state.modules).forEach(([key, m]) => {
+                if (m.timerRunning) {
+                    anyRunning = true;
+                    if (state.mode === 'live') {
+                        m.matchSeconds = Math.floor((Date.now() - m.liveStartTimeRef) / 1000);
+                    } else if (key === state.module && videoDriven()) {
+                        // Az aktuális modul idejét a videó vezérli (vpSyncTick)
+                    } else {
+                        m.matchSeconds++;
+                    }
+                }
+            });
+
+            if (!anyRunning && timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            if (state.module) {
+                updateTimerDisplay();
+                if (state.module === 'ppda') updatePPDA_UI();
+                const m = cur();
+                if (m.matchSeconds % 5 === 0) saveState();
+            }
+        }
+
+        function startSecondHalf() {
+            if (confirm("Biztosan elindítod a második félidőt ebben a modulban? Az óra 45:00-ra ugrik.")) {
+                const m = cur();
+                m.preH2Seconds = m.matchSeconds;
+                m.preH2Ref = m.liveStartTimeRef;
+                m.isH2 = true;
+                m.matchSeconds = 2700;
+                if (state.mode === 'live') m.liveStartTimeRef = Date.now() - (2700 * 1000);
+                if (state.mode === 'post' && videoDriven()) vpSeek(getFootageSeconds(m));
+
+                logEvent("Rendszer", "Második félidő");
+                $('btn-h2').classList.add('hidden');
+                updateTimerDisplay(); saveState();
+            }
+        }
+
+        function seekTime(s) {
+            if (state.mode !== 'post') return;
+            const m = cur();
+            if (videoDriven()) {
+                const f = Math.max(0, currentFootage() + s);
+                vpSeek(f);
+                m.matchSeconds = Math.max(0, getMatchSecondsFromFootage(f, m));
+            } else {
+                m.matchSeconds = Math.max(0, m.matchSeconds + s);
+            }
+            updateTimerDisplay(); if (state.module === 'ppda') updatePPDA_UI(); saveState();
+        }
+
+        function editTimeManual() {
+            if (state.mode === 'live') return alert("Élő módban kézi időállítás nem lehetséges!");
+            const m = cur();
+            const currentFootageSec = currentFootage();
+
+            let input = prompt("Videó lejátszó ideje (pp:mp):", formatTime(Math.max(0, currentFootageSec)));
+            if (input) {
+                const newFootageSec = timeToSeconds(input, currentFootageSec);
+                m.matchSeconds = Math.max(0, getMatchSecondsFromFootage(newFootageSec, m));
+                if (videoDriven()) vpSeek(newFootageSec);
+                updateTimerDisplay(); saveState();
+            }
+        }
+
+        function updateSpeed(fromInit = false) {
+            playbackSpeed = parseFloat($('speedSelect').value);
+
+            if (!fromInit && state.module) {
+                state.modules[state.module].playbackSpeed = $('speedSelect').value;
+                saveState();
+            }
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = setInterval(globalTick, 1000 / playbackSpeed);
+            }
+            vpRate(playbackSpeed);
+        }
+
+        function saveSync() {
+            if (!state.module) return;
+            const m = cur();
+            const oldUrl = m.videoUrl || "";
+            m.syncH1 = $('sync-h1').value;
+            m.syncH2 = $('sync-h2').value;
+            m.videoUrl = $('video-url').value.trim();
+            saveState();
+
+            if (m.videoUrl !== oldUrl) {
+                vpLoadFromModule(true);
+            } else if (videoDriven() && vpTimeValid()) {
+                // A videó ideje marad, a meccsidő igazodik az új start időkhöz
+                m.matchSeconds = Math.max(0, getMatchSecondsFromFootage(Math.floor(vpTime()), m));
+            }
+
+            updateTimerDisplay();
+            renderLog();
+        }
+
+        function updateTimerDisplay() {
+            if (!state.module) return;
+            const m = cur();
+
+            if (state.mode === 'post') {
+                $('timer').innerText = formatTime(currentFootage());
+                const half = m.isH2 ? '2. félidő' : '1. félidő';
+                let sub = `Meccsidő: ${formatTime(m.matchSeconds)} · ${half}`;
+                if (m.isH2 && m.matchSeconds < 2700) sub += ' · ⚠ a videó a 2. félidő kezdete előtt jár';
+                $('match-clock-sub').innerText = sub;
+                // Külön videóablak fejléce
+                if (VP.popup && !VP.popup.closed) {
+                    try {
+                        VP.popup.document.getElementById('pt-timer').textContent = $('timer').innerText;
+                        VP.popup.document.getElementById('pt-sub').textContent = sub + (m.timerRunning ? '' : ' · SZÜNET');
+                    } catch (e) { }
+                }
+            } else {
+                $('timer').innerText = getMatchTimeLabel(m.matchSeconds, m.isH2);
+            }
+        }
+
+        function logStandardEvent(team, action) {
+            logEvent(team, action);
+            updateBadges();
+        }
+
+        function logEvent(team, action, detail = "") {
+            const m = cur();
+            const timeLabel = getMatchTimeLabel(m.matchSeconds, m.isH2);
+            m.eventsLog.push({ id: Date.now() + Math.random(), matchTime: timeLabel, rawSec: m.matchSeconds, isH2: m.isH2, team, action, detail });
+            renderLog(); saveState();
+        }
+
+        function eventFootage(e, m) {
+            const h1Sync = timeToSeconds(m.syncH1 || "00:00", 0);
+            const h2Sync = timeToSeconds(m.syncH2 || "45:00", 2700);
+            return e.isH2 ? (h2Sync + (e.rawSec - 2700)) : (h1Sync + e.rawSec);
+        }
+
+        function renderLog() {
+            const m = cur();
+            if (!m) return;
+            const list = $('log-list'); list.innerHTML = '';
+            const canJump = state.mode === 'post' && videoDriven();
+            m.eventsLog.slice(-4).reverse().forEach(e => {
+                let teamName = e.team === 'hazai' ? 'Hazai' : (e.team === 'vendeg' ? 'Vendég' : e.team);
+
+                let timeToShow = e.matchTime;
+                if (state.mode === 'post') timeToShow = formatTime(Math.max(0, eventFootage(e, m)));
+
+                const li = document.createElement('li');
+                li.innerHTML = `<span><b>[${timeToShow}]</b> ${teamName} - ${e.action} ${e.detail}</span>`;
+                if (canJump && !!e.isH2 === !!m.isH2) {
+                    li.classList.add('jump');
+                    li.title = 'Ugrás erre a pontra a videóban';
+                    li.insertAdjacentHTML('beforeend', '<span class="jump-ico">▶</span>');
+                    li.onclick = () => jumpToEvent(e);
+                }
+                list.appendChild(li);
+            });
+        }
+
+        function jumpToEvent(e) {
+            const m = cur();
+            if (!videoDriven() || !!e.isH2 !== !!m.isH2) return;
+            m.matchSeconds = Math.max(0, e.rawSec - 3);
+            vpSeek(getFootageSeconds(m));
+            updateTimerDisplay(); saveState();
+        }
+
+        function undoLastEvent() {
+            const m = cur();
+            if (m.eventsLog.length === 0) return;
+
+            const ev = m.eventsLog[m.eventsLog.length - 1];
+
+            if (ev.action === "Második félidő") {
+                m.isH2 = false;
+                if (state.mode === 'live') {
+                    m.liveStartTimeRef = m.preH2Ref;
+                    m.matchSeconds = Math.floor((Date.now() - m.liveStartTimeRef) / 1000);
+                } else {
+                    m.matchSeconds = m.preH2Seconds;
+                }
+                $('btn-h2').classList.remove('hidden');
+            } else if (state.mode === 'post') {
+                m.matchSeconds = ev.rawSec;
+            }
+            if (state.mode === 'post' && videoDriven()) vpSeek(getFootageSeconds(m));
+
+            if (state.module === 'ppda') {
+                if (ev.action === "Sikeres Passz") { m.statsPPDA.passes[ev.team]--; m.statsPPDA.currentSeq[ev.team]--; }
+                else if (ev.action === "Szekvencia Vége") { m.statsPPDA.currentSeq[ev.team] = m.statsPPDA.sequences[ev.team].pop(); }
+                else if (ev.action === "Birtoklás váltás") {
+                    m.possession = m.eventsLog.slice(0, -1).reverse().find(e => e.action === "Birtoklás váltás")?.detail || 'kint';
+                }
+            }
+
+            m.eventsLog.pop();
+
+            renderLog(); updateBadges(); if (state.module === 'ppda') updatePPDA_UI(); updateTimerDisplay(); saveState();
+        }
+
+        function updateBadges() {
+            if (state.module === 'ppda') return;
+            const m = cur();
+            document.querySelectorAll('.badge').forEach(b => {
+                const team = b.getAttribute('data-team'); const action = b.getAttribute('data-tag');
+                b.innerText = m.eventsLog.filter(e => e.team === team && e.action === action).length;
+            });
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            const panel = $('stats-panel');
+            const content = $('stats-content');
+            if (!state.module) { panel.classList.add('hidden'); return; }
+            panel.classList.remove('hidden');
+
+            const m = cur();
+
+            if (state.module === 'ppda') {
+                let tl = calcPPDATimeline();
+                const inPlay = tl.hazai + tl.vendeg;
+                const hP = inPlay > 0 ? Math.round((tl.hazai / inPlay) * 100) : 0;
+                const vP = inPlay > 0 ? Math.round((tl.vendeg / inPlay) * 100) : 0;
+                const getPPDA = (opp) => { const oppS = m.statsPPDA.sequences[opp].length; return oppS > 0 ? (m.statsPPDA.passes[opp] / oppS).toFixed(2) : "N/A"; };
+                const getMaxSeq = (team) => m.statsPPDA.sequences[team].length ? Math.max(...m.statsPPDA.sequences[team]) : 0;
+                const getAvgSeq = (team) => {
+                    const seqs = m.statsPPDA.sequences[team];
+                    return seqs.length ? (seqs.reduce((a, b) => a + b, 0) / seqs.length).toFixed(1) : "0.0";
+                };
+                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">HAZAI</h5><div class="stats-row"><span>Birtoklás:</span> <strong>${hP}% (${formatTime(tl.hazai)})</strong></div><div class="stats-row"><span>Passz:</span> <strong>${m.statsPPDA.passes.hazai}</strong></div><div class="stats-row"><span>Átlag szekv.:</span> <strong>${getAvgSeq('hazai')}</strong></div><div class="stats-row"><span>Max szekv.:</span> <strong>${getMaxSeq('hazai')}</strong></div><div class="stats-row"><span>PPDA:</span> <strong>${getPPDA('vendeg')}</strong></div></div><div class="stats-col"><h5 style="color: var(--secondary);">VENDÉG</h5><div class="stats-row"><span>Birtoklás:</span> <strong>${vP}% (${formatTime(tl.vendeg)})</strong></div><div class="stats-row"><span>Passz:</span> <strong>${m.statsPPDA.passes.vendeg}</strong></div><div class="stats-row"><span>Átlag szekv.:</span> <strong>${getAvgSeq('vendeg')}</strong></div><div class="stats-row"><span>Max szekv.:</span> <strong>${getMaxSeq('vendeg')}</strong></div><div class="stats-row"><span>PPDA</span> <strong>${getPPDA('hazai')}</strong></div></div></div>`;
+            } else {
+                const tags = state.module === 'fieldtilt' ? defaultFieldTilt : state.customTags;
+                const uniqueNames = [...new Set(tags.map(t => t.name))];
+                let hHTML = ''; let vHTML = '';
+                uniqueNames.forEach(name => {
+                    const hC = m.eventsLog.filter(e => (e.team === 'Hazai' || e.team === 'hazai') && e.action === name).length;
+                    const vC = m.eventsLog.filter(e => (e.team === 'Vendég' || e.team === 'vendeg') && e.action === name).length;
+                    hHTML += `<div class="stats-row"><span>${name}:</span> <strong>${hC}</strong></div>`;
+                    vHTML += `<div class="stats-row"><span>${name}:</span> <strong>${vC}</strong></div>`;
+                });
+                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">HAZAI</h5>${hHTML}</div><div class="stats-col"><h5 style="color: var(--secondary);">VENDÉG</h5>${vHTML}</div></div>`;
+            }
+        }
+
+        function setPossession(newTeam) {
+            const m = cur();
+            if (m.possession === newTeam) return;
+            if (m.possession === 'hazai' && m.statsPPDA.currentSeq.hazai > 0) endSequence('hazai');
+            if (m.possession === 'vendeg' && m.statsPPDA.currentSeq.vendeg > 0) endSequence('vendeg');
+            if ((m.possession === 'hazai' && newTeam === 'vendeg') || (m.possession === 'vendeg' && newTeam === 'hazai')) m.statsPPDA.transitions++;
+            m.possession = newTeam; logEvent(newTeam, "Birtoklás váltás", newTeam); updatePPDA_UI(); saveState();
+        }
+
+        function addPass(team) {
+            const m = cur();
+            if (!m.timerRunning) return;
+            if (m.possession !== team) setPossession(team);
+            m.statsPPDA.currentSeq[team]++; m.statsPPDA.passes[team]++;
+            logEvent(team, "Sikeres Passz"); updatePPDA_UI(); saveState();
+        }
+
+        function endSequence(team) {
+            const m = cur();
+            let cSeq = m.statsPPDA.currentSeq[team];
+            if (cSeq > 0) {
+                m.statsPPDA.sequences[team].push(cSeq);
+                logEvent(team, "Szekvencia Vége", `${cSeq} passz`);
+                m.statsPPDA.currentSeq[team] = 0;
+            }
+            updatePPDA_UI(); saveState();
+        }
+
+        function calcPPDATimeline() {
+            const m = cur();
+            let res = { hazai: 0, vendeg: 0, kint: 0 };
+            if (m.eventsLog.length === 0) return res;
+            let sorted = [...m.eventsLog].sort((a, b) => a.rawSec - b.rawSec);
+            for (let i = 0; i < sorted.length - 1; i++) {
+                let curr = sorted[i]; let next = sorted[i + 1];
+                if (curr.isH2 === next.isH2) {
+                    let diff = next.rawSec - curr.rawSec;
+                    if (diff > 0) { let t = (curr.team === "Rendszer" || curr.team === "kint" || curr.action === "Birtoklás váltás" && curr.detail === "kint") ? "kint" : (curr.action === "Birtoklás váltás" ? curr.detail : curr.team); res[t] += diff; }
+                }
+            }
+            let last = sorted[sorted.length - 1]; let diffEnd = m.matchSeconds - last.rawSec;
+            if (diffEnd > 0) { let tEnd = (last.team === "Rendszer" || last.team === "kint" || last.action === "Birtoklás váltás" && last.detail === "kint") ? "kint" : (last.action === "Birtoklás váltás" ? last.detail : last.team); res[tEnd] += diffEnd; }
+            return res;
+        }
+
+        function updatePPDA_UI() {
+            const m = cur();
+            $('seq-home').innerText = m.statsPPDA.currentSeq.hazai;
+            $('seq-away').innerText = m.statsPPDA.currentSeq.vendeg;
+            document.querySelectorAll('.pos-box').forEach(b => b.classList.remove('active-possession'));
+            let boxId = m.possession === 'hazai' ? 'box-home' : (m.possession === 'vendeg' ? 'box-away' : 'box-out');
+            $(boxId).classList.add('active-possession');
+            let tl = calcPPDATimeline();
+            $('time-home').innerText = formatTime(tl.hazai);
+            $('time-away').innerText = formatTime(tl.vendeg);
+            $('time-out').innerText = formatTime(tl.kint);
+            updateStatsUI();
+        }
+
+        function saveState() { localStorage.setItem('pro_tracker_state_hu_v2', JSON.stringify(state)); }
+
+        function fullReset(skipPrompt = false) {
+            if (!skipPrompt && prompt(`Biztosan törlöd a(z) ${state.module.toUpperCase()} modul minden adatát? Kód: ${PIN}`) !== PIN) return;
+
+            const isPPDA = state.module === 'ppda';
+            state.modules[state.module] = getDefaultModuleState(isPPDA);
+            delete VP.localByModule[state.module];
+            closeVideoPopup(false);
+            vpClear();
+
+            $('sync-h1').value = "00:00";
+            $('sync-h2').value = "45:00";
+            $('video-url').value = "";
+            $('speedSelect').value = "1";
+            updateSpeed(true);
+
+            $('btn-h2').classList.remove('hidden');
+            updateStartBtnUI();
+            updateTimerDisplay(); renderLog(); updateBadges();
+            if (state.module === 'ppda') updatePPDA_UI();
+            updateStatsUI(); saveState();
+
+            if (!Object.values(state.modules).some(mod => mod.timerRunning) && timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (typeof releaseWakeLock === 'function') releaseWakeLock();
+        }
+
+        // CSV cella: idézőjelbe tesszük, ha vesszőt / idézőjelet / sortörést tartalmaz
+        function csvCell(v) {
+            const s = String(v === undefined || v === null ? '' : v);
+            return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        function sideLabel(team) {
+            if (team === 'hazai' || team === 'Hazai') return 'Hazai';
+            if (team === 'vendeg' || team === 'Vendég') return 'Vendég';
+            return '';
+        }
+
+        // EXPORT: csak a részletes (advanced) formátum
+        function exportData() {
+            const m = cur();
+            if (m.eventsLog.length === 0) return alert('Nincs rögzített adat ebben a modulban!');
+
+            const meta = state.matchMeta || {};
+            let homeTeamRaw = prompt("Hazai csapat neve:", meta.home || "Hazai") || "hazai";
+            let awayTeamRaw = prompt("Vendég csapat neve:", meta.away || "Vendeg") || "vendeg";
+            let ageGroupRaw = prompt("Korosztály (pl. U19):", meta.age || "U19") || "senior";
+
+            const today = new Date();
+            const defaultDate = today.getFullYear() + "." + String(today.getMonth() + 1).padStart(2, '0') + "." + String(today.getDate()).padStart(2, '0');
+            let matchDateRaw = prompt("Meccs dátuma:", meta.date || defaultDate) || defaultDate;
+
+            state.matchMeta = { home: homeTeamRaw, away: awayTeamRaw, age: ageGroupRaw, date: matchDateRaw };
+            saveState();
+
+            const sanitize = (str) => {
+                return str.normalize("NFD").replace(/[̀-ͯ]/g, "")
+                    .replace(/[^a-zA-Z0-9]/g, '_')
+                    .replace(/_+/g, '_')
+                    .replace(/^_|_$/g, '')
+                    .toLowerCase();
+            };
+
+            const homeTeam = sanitize(homeTeamRaw);
+            const awayTeam = sanitize(awayTeamRaw);
+            const ageGroup = sanitize(ageGroupRaw);
+            const matchDate = sanitize(matchDateRaw);
+
+            let modulePrefix = "CUSTOM";
+            if (state.module === 'fieldtilt') modulePrefix = "FT";
+            if (state.module === 'ppda') modulePrefix = "PPDA";
+
+            const fileName = `${modulePrefix}_${homeTeam}_vs_${awayTeam}_${ageGroup}_${matchDate}_adv.csv`;
+            let csv = "﻿";
+
+            const sortedLogs = [...m.eventsLog].sort((a, b) => (a.isH2 === b.isH2 ? a.rawSec - b.rawSec : (a.isH2 ? 1 : -1)));
+
+            const h1Str = m.syncH1 || "00:00";
+            const h2Str = m.syncH2 || "45:00";
+            const h1Sync = timeToSeconds(h1Str, 0);
+            const h2Sync = timeToSeconds(h2Str, 2700);
+            const videoUrl = m.videoUrl ? m.videoUrl.trim() : "";
+
+            if (videoUrl !== "") csv += `Video URL:,${csvCell(videoUrl)}\n`;
+            csv += `1. Felido Video Start:,${h1Str}\n`;
+            csv += `2. Felido Video Start:,${h2Str}\n\n`;
+
+            csv += "Modul,Meccs Ido,Video Ido,Felido,Csapat,Esemeny,Reszlet,Video Link,Oldal\n";
+
+            sortedLogs.forEach(e => {
+                let ft = e.isH2 ? (h2Sync + (e.rawSec - 2700)) : (h1Sync + e.rawSec);
+                let teamName = e.team === 'hazai' ? homeTeamRaw : (e.team === 'vendeg' ? awayTeamRaw : e.team);
+
+                // Pontos időbélyeges YouTube/Videó link
+                let eventLink = "";
+                if (videoUrl !== "") {
+                    let separator = videoUrl.includes('?') ? '&' : '?';
+                    let safeSeconds = Math.max(0, Math.floor(ft));
+                    eventLink = `${videoUrl}${separator}t=${safeSeconds}s`;
+                }
+
+                csv += [state.module, e.matchTime, formatTime(ft), e.isH2 ? 'H2' : 'H1', teamName, e.action, e.detail, eventLink, sideLabel(e.team)].map(csvCell).join(',') + "\n";
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            link.click();
+        }
+
+        /* =====================================================================
+           VIDEÓ LEJÁTSZÓ (YouTube IFrame API / HTML5 videó / helyi fájl)
+           A videó az "óra mestere": a meccsidőt a videó idejéből számoljuk,
+           az óra gombjai pedig a videót vezérlik.
+           ===================================================================== */
+        const VP = {
+            kind: null,          // 'yt' | 'html5' | null
+            yt: null, ytId: null, ytReady: false,
+            vid: null, h5Ready: false,
+            key: null,           // aktuálisan betöltött forrás azonosítója
+            errored: false,
+            lastSeekAt: 0,
+            lastSave: 0,
+            token: 0,
+            localByModule: {},   // { modul: { url, name } } – helyi videófájlok (nem mentődnek)
+            popup: null          // külön videóablak (window), ha meg van nyitva
+        };
+
+        // A YouTube API-t abba az ablakba töltjük, ahol a lejátszó lesz (fő oldal vagy külön ablak)
+        function loadYTApi(win) {
+            win = win || window;
+            if (win.YT && win.YT.Player) return Promise.resolve();
+            if (win.__ytPromise) return win.__ytPromise;
+            win.__ytPromise = new Promise((resolve, reject) => {
+                const prev = win.onYouTubeIframeAPIReady;
+                win.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(); };
+                const s = win.document.createElement('script');
+                s.src = 'https://www.youtube.com/iframe_api';
+                s.onerror = () => { win.__ytPromise = null; reject(new Error('A YouTube lejátszó nem töltődött be (nincs internetkapcsolat?).')); };
+                win.document.head.appendChild(s);
+            });
+            return win.__ytPromise;
+        }
+
+        function parseYouTubeId(url) {
+            const m = String(url || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            return m ? m[1] : null;
+        }
+
+        function setVideoMsg(t) { $('video-msg').innerText = t || ''; }
+
+        function popupOpen() { return !!(VP.popup && !VP.popup.closed); }
+
+        // Hová kerüljön a lejátszó: a külön ablakba (ha nyitva van), különben a fő oldalra
+        function videoHost() {
+            if (popupOpen()) {
+                const wrap = VP.popup.document.getElementById('wrap');
+                if (wrap) return { win: VP.popup, wrap };
+            }
+            return { win: window, wrap: $('video-frame-wrap') };
+        }
+
+        function showVideoPanel(show) {
+            $('video-panel').classList.toggle('hidden', !show);
+            $('video-panel').classList.toggle('popped', popupOpen());
+            $('view-tracker').classList.toggle('with-video', !!show);
+            applyLayout();
+        }
+
+        function vpClear() {
+            VP.token++;
+            try { if (VP.yt && VP.yt.destroy) VP.yt.destroy(); } catch (e) { }
+            if (VP.vid) { try { VP.vid.pause(); VP.vid.removeAttribute('src'); VP.vid.load(); } catch (e) { } }
+            VP.kind = null; VP.yt = null; VP.ytId = null; VP.ytReady = false; VP.vid = null; VP.h5Ready = false; VP.key = null; VP.errored = false;
+            $('video-frame-wrap').innerHTML = '';
+            if (popupOpen()) { try { VP.popup.document.getElementById('wrap').innerHTML = ''; } catch (e) { } }
+            setVideoMsg('');
+            showVideoPanel(false);
+            updateLocalVideoInfo();
+        }
+
+        function vpReady() {
+            if (VP.errored) return false;
+            if (VP.hostWin && VP.hostWin !== window && VP.hostWin.closed) return false;
+            if (VP.kind === 'yt') return VP.ytReady && VP.yt && typeof VP.yt.getPlayerState === 'function';
+            if (VP.kind === 'html5') return VP.h5Ready;
+            return false;
+        }
+        // Ha igaz, az aktuális modul idejét a videó adja
+        function videoDriven() { return state.mode === 'post' && !!VP.kind && vpReady(); }
+
+        // A videó már valós időt ad vissza (YouTube: elindult/szünetel/pufferel)
+        function vpStarted() {
+            if (!vpReady()) return false;
+            if (VP.kind === 'yt') { const s = VP.yt.getPlayerState(); return s === 1 || s === 2 || s === 3; }
+            return true;
+        }
+        // Megbízható-e most a videó ideje (YouTube pufferelés közben induláskor 0-t adhat)
+        function vpTimeValid() {
+            if (!vpReady()) return false;
+            if (VP.kind === 'yt') { const s = VP.yt.getPlayerState(); return s === 1 || s === 2; }
+            return true;
+        }
+        function vpTime() {
+            if (VP.kind === 'yt') return VP.yt.getCurrentTime() || 0;
+            if (VP.kind === 'html5') return VP.vid.currentTime || 0;
+            return 0;
+        }
+        function vpPlaying() {
+            if (!vpReady()) return false;
+            if (VP.kind === 'yt') { const s = VP.yt.getPlayerState(); return s === 1 || s === 3; }
+            return !VP.vid.paused && !VP.vid.ended;
+        }
+        function vpPlay() {
+            if (!vpReady()) return;
+            if (VP.kind === 'yt') VP.yt.playVideo();
+            else { const p = VP.vid.play(); if (p && p.catch) p.catch(() => { }); }
+        }
+        function vpPause() {
+            if (!vpReady()) return;
+            if (VP.kind === 'yt') VP.yt.pauseVideo(); else VP.vid.pause();
+        }
+        function vpSeek(sec) {
+            if (!vpReady()) return;
+            sec = Math.max(0, sec);
+            VP.lastSeekAt = Date.now();
+            if (VP.kind === 'yt') {
+                const s = VP.yt.getPlayerState();
+                // Még el nem indított videónál a seekTo elindítaná a lejátszást – helyette csak előkészítjük
+                if (s === -1 || s === 5) VP.yt.cueVideoById({ videoId: VP.ytId, startSeconds: Math.floor(sec) });
+                else VP.yt.seekTo(sec, true);
+            } else {
+                VP.vid.currentTime = sec;
+            }
+        }
+        function vpRate(r) {
+            if (!vpReady()) return;
+            try { if (VP.kind === 'yt') VP.yt.setPlaybackRate(r); else VP.vid.playbackRate = r; } catch (e) { }
+        }
+
+        // Aktuális videóidő (ha a videó már valós időt ad, azt, különben a számolt értéket)
+        function currentFootage() {
+            const m = cur();
+            if (state.mode === 'post' && videoDriven() && vpTimeValid() && Date.now() - VP.lastSeekAt > 700) return Math.floor(vpTime() + 0.001);
+            return getFootageSeconds(m);
+        }
+
+        // Sebesség visszaírása, ha a videón állították át
+        function syncSpeedFromVideo(r) {
+            const sel = $('speedSelect');
+            const opt = [...sel.options].find(o => Math.abs(parseFloat(o.value) - r) < 0.001);
+            if (!opt || sel.value === opt.value) return;
+            sel.value = opt.value;
+            playbackSpeed = parseFloat(opt.value);
+            if (state.module) { cur().playbackSpeed = opt.value; saveState(); }
+        }
+
+        function ytErrorText(code) {
+            if (code === 2) return 'Hibás YouTube link (érvénytelen videóazonosító).';
+            if (code === 100) return 'A videó nem található, vagy privát.';
+            if (code === 101 || code === 150) return 'A videó tulajdonosa nem engedélyezi a beágyazott lejátszást. Töltsd le a videót és használd a „Helyi videó” gombot.';
+            if (code === 153) return 'A YouTube nem engedi a lejátszást, mert az oldal fájlként (file://) van megnyitva.\nMegoldás: használd a „Helyi videó” gombot letöltött videóval, vagy nyisd meg az oldalt webszerverről.';
+            return 'A YouTube videó nem játszható le (hibakód: ' + code + ').';
+        }
+
+        // Videó betöltése az aktuális modul beállításai alapján
+        async function vpLoadFromModule(force) {
+            const m = cur();
+            if (!m || state.mode !== 'post') { vpClear(); return; }
+            const local = VP.localByModule[state.module];
+            const url = (m.videoUrl || '').trim();
+            const key = local ? 'local:' + local.url : (url ? 'url:' + url : null);
+            if (!force && key === VP.key) return;
+            if (!key) { vpClear(); return; }
+
+            // Új videónál az óra megáll, amíg el nem indítod a lejátszást
+            if (m.timerRunning) { m.timerRunning = false; updateStartBtnUI(); saveState(); }
+
+            if (local) { vpLoadHtml5(local.url, key); return; }
+            const id = parseYouTubeId(url);
+            if (id) await vpLoadYouTube(id, key);
+            else vpLoadHtml5(url, key);
+        }
+
+        async function vpLoadYouTube(id, key) {
+            vpClear();
+            const token = VP.token;
+            showVideoPanel(true);
+            setVideoMsg('YouTube lejátszó betöltése…');
+            const host = videoHost();
+            try { await loadYTApi(host.win); }
+            catch (e) { if (token === VP.token) setVideoMsg(e.message); return; }
+            if (token !== VP.token) return; // közben másik videót töltöttek be
+
+            const wrap = host.wrap;
+            wrap.innerHTML = '';
+            const holder = host.win.document.createElement('div');
+            wrap.appendChild(holder);
+            const m = cur();
+            const start = Math.max(0, Math.floor(getFootageSeconds(m)));
+            VP.kind = 'yt'; VP.ytId = id; VP.key = key; VP.ytReady = false; VP.hostWin = host.win;
+            updateLocalVideoInfo();
+
+            const pv = { playsinline: 1, rel: 0, modestbranding: 1, start: start, enablejsapi: 1 };
+            if (location.protocol === 'http:' || location.protocol === 'https:') pv.origin = location.origin;
+
+            VP.yt = new host.win.YT.Player(holder, {
+                host: 'https://www.youtube-nocookie.com',
+                videoId: id,
+                playerVars: pv,
+                events: {
+                    onReady: () => {
+                        if (token !== VP.token) return;
+                        VP.ytReady = true;
+                        setVideoMsg(location.protocol === 'file:'
+                            ? 'Ha a videó helyén „Error 153” hiba jelenik meg: a YouTube nem enged lejátszást helyben megnyitott (file://) oldalról. Ilyenkor használd a „Helyi videó” gombot letöltött videóval, vagy nyisd meg az oldalt webszerverről.'
+                            : '');
+                        try { VP.yt.setPlaybackRate(playbackSpeed); } catch (e) { }
+                        const f = Math.max(0, Math.floor(getFootageSeconds(cur())));
+                        if (Math.abs(f - start) >= 1) VP.yt.cueVideoById({ videoId: id, startSeconds: f });
+                        renderLog();
+                    },
+                    onStateChange: (ev) => {
+                        if (token !== VP.token) return;
+                        if (ev.data === 1 && !VP.errored) setVideoMsg(''); // lejátszik -> nincs szükség a figyelmeztetésre
+                        vpSyncTick(true);
+                    },
+                    onError: (ev) => {
+                        if (token !== VP.token) return;
+                        VP.errored = true;
+                        setVideoMsg(ytErrorText(ev.data) + '\nAddig az óra a videótól függetlenül, a régi módon működik.');
+                        renderLog();
+                    },
+                    onPlaybackRateChange: (ev) => { if (token === VP.token) syncSpeedFromVideo(ev.data); }
+                }
+            });
+        }
+
+        function vpLoadHtml5(src, key) {
+            vpClear();
+            const token = VP.token;
+            showVideoPanel(true);
+            const host = videoHost();
+            const v = host.win.document.createElement('video');
+            v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1;
+            v.src = src;
+            host.wrap.appendChild(v);
+            VP.kind = 'html5'; VP.vid = v; VP.key = key; VP.h5Ready = false; VP.hostWin = host.win;
+            updateLocalVideoInfo();
+            setVideoMsg('Videó betöltése…');
+
+            v.addEventListener('loadedmetadata', () => {
+                if (token !== VP.token) return;
+                v.currentTime = Math.max(0, getFootageSeconds(cur()));
+                v.playbackRate = playbackSpeed;
+                VP.h5Ready = true;
+                setVideoMsg('');
+                renderLog();
+            });
+            v.addEventListener('error', () => {
+                if (token !== VP.token) return;
+                VP.errored = true;
+                setVideoMsg('Ez a videó nem játszható le beágyazva. Támogatott: YouTube link, közvetlen videófájl link (mp4/webm), vagy helyi videófájl („Helyi videó” gomb).\nAddig az óra a videótól függetlenül, a régi módon működik.');
+            });
+            v.addEventListener('ratechange', () => { if (token === VP.token) syncSpeedFromVideo(v.playbackRate); });
+            ['play', 'pause', 'seeked'].forEach(evn => v.addEventListener(evn, () => {
+                if (token !== VP.token) return;
+                setTimeout(() => v.blur(), 0); // a billentyűparancsok maradjanak az oldalon
+                vpSyncTick(true);
+            }));
+        }
+
+        function loadLocalVideo(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file || !state.module) return;
+            const old = VP.localByModule[state.module];
+            if (old) URL.revokeObjectURL(old.url);
+            VP.localByModule[state.module] = { url: URL.createObjectURL(file), name: file.name };
+            vpLoadFromModule(true);
+        }
+
+        function removeLocalVideo() {
+            const old = VP.localByModule[state.module];
+            if (old) URL.revokeObjectURL(old.url);
+            delete VP.localByModule[state.module];
+            vpLoadFromModule(true);
+            updateLocalVideoInfo();
+        }
+
+        function updateLocalVideoInfo() {
+            const el = $('local-video-info');
+            const local = state.module ? VP.localByModule[state.module] : null;
+            if (!local) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+            el.classList.remove('hidden');
+            el.innerHTML = '';
+            el.append('🎬 Helyi fájl: ' + local.name + ' (a CSV linkekhez továbbra is a fenti URL kerül)');
+            const a = document.createElement('a'); a.textContent = '✕ eltávolítás'; a.onclick = removeLocalVideo;
+            el.appendChild(a);
+        }
+
+        // Videó -> óra szinkron (folyamatosan fut)
+        function vpSyncTick(force) {
+            if (!state.module || state.mode !== 'post' || !VP.kind || !isTrackerVisible()) return;
+            if (!vpStarted()) return;
+            const m = cur();
+
+            const playing = vpPlaying();
+            if (playing !== m.timerRunning) {
+                m.timerRunning = playing;
+                updateStartBtnUI();
+                if (playing) requestWakeLock();
+                else if (!Object.values(state.modules).some(x => x.timerRunning)) releaseWakeLock();
+                saveState();
+            }
+
+            if (!vpTimeValid()) return;
+            if (!force && Date.now() - VP.lastSeekAt < 700) return;
+            const f = Math.floor(vpTime() + 0.001);
+            const ms = Math.max(0, getMatchSecondsFromFootage(f, m));
+            if (ms !== m.matchSeconds || force) {
+                m.matchSeconds = ms;
+                updateTimerDisplay();
+                if (state.module === 'ppda') updatePPDA_UI();
+                if (Date.now() - VP.lastSave > 5000) { saveState(); VP.lastSave = Date.now(); }
+            }
+        }
+        setInterval(() => vpSyncTick(false), 250);
+
+        // Ha a YouTube lejátszóba kattintanak, a fókusz visszakerül az oldalra, hogy a gyorsbillentyűk működjenek
+        function refocusFromIframe(win) {
+            setTimeout(() => {
+                try {
+                    const a = win.document.activeElement;
+                    if (!a || a.tagName !== 'IFRAME' || !isTrackerVisible()) return;
+                    if (win !== window && document.hasFocus()) return; // közben a fő ablakra kattintottak
+                    a.blur(); win.focus();
+                } catch (e) { }
+            }, 150);
+        }
+        window.addEventListener('blur', () => refocusFromIframe(window));
+
+        function handleTrackerKey(e) {
+            const doc = (e.target && e.target.ownerDocument) || document;
+            const tag = doc.activeElement ? doc.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !state.module || !isTrackerVisible()) return;
+            const m = cur();
+            const k = e.key.toUpperCase();
+
+            if (e.key === ' ') { e.preventDefault(); toggleTimer(); return; }
+            if (k === 'Z' && m.eventsLog.length > 0) { undoLastEvent(); return; }
+            if (state.mode === 'post') {
+                if (e.key === 'ArrowRight') { e.preventDefault(); seekTime(5); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); seekTime(-5); }
+            }
+
+            if (state.module === 'ppda') {
+                if (k === '1') setPossession('hazai'); if (k === '2') setPossession('kint'); if (k === '3') setPossession('vendeg');
+                if (k === 'Q') addPass('hazai'); if (k === 'E') addPass('vendeg');
+                if (k === 'A') endSequence('hazai'); if (k === 'D') endSequence('vendeg');
+            } else if (state.module === 'fieldtilt') {
+                const hit = defaultFieldTilt.find(t => t.hotkey === k); if (hit) logStandardEvent(hit.team, hit.name);
+            } else if (state.module === 'custom') {
+                const hit = state.customTags.find(t => t.hotkey === k); if (hit) logStandardEvent(hit.team, hit.name);
+            }
+        }
+        document.addEventListener('keydown', handleTrackerKey);
+
+        /* ---------------------- KÜLÖN VIDEÓABLAK ---------------------- */
+        const POPUP_HTML = '<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">' +
+            '<title>Videó – Football Tracker</title><style>' +
+            'html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Segoe UI",Tahoma,sans-serif;overflow:hidden}' +
+            '#bar{height:36px;display:flex;align-items:center;gap:14px;padding:0 12px;background:#161616;border-bottom:1px solid #2a2a2a;font-size:14px}' +
+            '#pt-timer{font-weight:bold;font-size:20px;font-variant-numeric:tabular-nums}#pt-sub{color:#aaa}#hint{margin-left:auto;color:#666;font-size:12px}' +
+            '#wrap{position:absolute;top:37px;left:0;right:0;bottom:0;background:#000}' +
+            '#wrap>iframe,#wrap>video,#wrap>div{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}' +
+            '</style></head><body><div id="bar"><span id="pt-timer">00:00</span><span id="pt-sub"></span>' +
+            '<span id="hint">A gyorsbillentyűk ebben az ablakban is működnek</span></div><div id="wrap"></div></body></html>';
+
+        function popOutVideo() {
+            if (!state.module || state.mode !== 'post') return;
+            if (popupOpen()) { VP.popup.focus(); return; }
+            const m = cur();
+            if (videoDriven()) {
+                if (vpTimeValid()) m.matchSeconds = Math.max(0, getMatchSecondsFromFootage(Math.floor(vpTime()), m));
+                if (vpPlaying()) vpPause();
+                m.timerRunning = false; updateStartBtnUI();
+            }
+            const w = window.open('', 'mt_video_window', 'width=1100,height=660,resizable=yes');
+            if (!w) { alert('A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ennél az oldalnál, majd próbáld újra.'); return; }
+            w.document.open(); w.document.write(POPUP_HTML); w.document.close();
+            VP.popup = w;
+            w.document.addEventListener('keydown', handleTrackerKey);
+            w.addEventListener('blur', () => refocusFromIframe(w));
+            saveState();
+            vpLoadFromModule(true);
+            updateTimerDisplay();
+        }
+
+        // bringBack: a videó visszakerül a fő oldalra (egyébként a hívó zárja le a lejátszót)
+        function closeVideoPopup(bringBack) {
+            if (!VP.popup) return;
+            const w = VP.popup;
+            const m = cur();
+            try {
+                if (m && state.mode === 'post' && videoDriven()) {
+                    if (vpTimeValid()) m.matchSeconds = Math.max(0, getMatchSecondsFromFootage(Math.floor(vpTime()), m));
+                    vpPause(); m.timerRunning = false; updateStartBtnUI(); saveState();
+                }
+            } catch (e) { }
+            VP.popup = null;
+            try { if (!w.closed) w.close(); } catch (e) { }
+            $('video-panel').classList.remove('popped');
+            if (bringBack) vpLoadFromModule(true);
+        }
+
+        // Ha a felhasználó maga zárja be a videóablakot, a videó visszakerül a fő oldalra
+        setInterval(() => {
+            if (VP.popup && VP.popup.closed) {
+                VP.popup = null;
+                VP.errored = true; // a bezárt ablak lejátszóját már nem hívjuk
+                const m = cur();
+                if (m && state.mode === 'post') { m.timerRunning = false; updateStartBtnUI(); saveState(); }
+                $('video-panel').classList.remove('popped');
+                if (state.module && state.mode === 'post' && isTrackerVisible()) vpLoadFromModule(true); else vpClear();
+            }
+        }, 400);
+        window.addEventListener('pagehide', () => { try { if (VP.popup) VP.popup.close(); } catch (e) { } });
+
+        /* ---------------------- ELRENDEZÉS (hazai | videó | vendég) ---------------------- */
+        const STAGE_PAIRS = {
+            fieldtilt: ['col-home-container-fieldtilt', 'col-away-container-fieldtilt'],
+            custom: ['col-home-container-custom', 'col-away-container-custom'],
+            ppda: ['ppda-col-home', 'ppda-col-away']
+        };
+
+        function returnStageChildren() {
+            ['stage-left-slot', 'stage-right-slot'].forEach(id => {
+                [...$(id).children].forEach(ch => {
+                    const home = $(ch.dataset.homeParent || '');
+                    if (home) home.appendChild(ch); else ch.remove();
+                });
+            });
+        }
+
+        function applyLayout() {
+            const on = !!state.module && state.mode === 'post' && isTrackerVisible()
+                && !$('video-panel').classList.contains('hidden') && window.innerWidth >= 900;
+            returnStageChildren();
+            $('stage').classList.toggle('stage-on', on);
+            if (!on) return;
+            const ids = STAGE_PAIRS[state.module];
+            const h = ids && $(ids[0]), a = ids && $(ids[1]);
+            if (!h || !a) return;
+            h.dataset.homeParent = h.parentElement.id;
+            a.dataset.homeParent = a.parentElement.id;
+            $('stage-left-slot').appendChild(h);
+            $('stage-right-slot').appendChild(a);
+        }
+        let layoutTimer = null;
+        window.addEventListener('resize', () => { clearTimeout(layoutTimer); layoutTimer = setTimeout(applyLayout, 150); });
+
+        const VSIZE = { s: '1.3fr', m: '2fr', l: '3fr' };
+        function setVideoSize(k) {
+            if (!VSIZE[k]) k = 'm';
+            $('stage').style.setProperty('--vcol', VSIZE[k]);
+            document.querySelectorAll('.size-group button').forEach(b => b.classList.toggle('active', b.dataset.size === k));
+            try { localStorage.setItem('mt_video_size', k); } catch (e) { }
+        }
+
+        function toggleSyncPanel(force) {
+            const c = $('sync-container');
+            const col = typeof force === 'boolean' ? force : !c.classList.contains('collapsed');
+            c.classList.toggle('collapsed', col);
+            $('sync-toggle').innerText = '⚙ Videó / szinkron beállítások ' + (col ? '▼' : '▲');
+            try { localStorage.setItem('mt_sync_collapsed', col ? '1' : '0'); } catch (e) { }
+        }
+
+        (function initVideoPrefs() {
+            let size = 'm', col = false;
+            try { size = localStorage.getItem('mt_video_size') || 'm'; col = localStorage.getItem('mt_sync_collapsed') === '1'; } catch (e) { }
+            setVideoSize(size);
+            toggleSyncPanel(col);
+        })();
+
+        /* =====================================================================
+           POST-MATCH REPORT
+           ===================================================================== */
+        let chartInstance = null;
+        let mlszLogos = { home: null, away: null };
+
+        function loadSavedStateIfNeeded() {
+            // Ha a report-ot nyitják meg először, a mentett munkamenetet is betöltjük (kérdés nélkül, csak olvasásra)
+            if (window.hasLoadedSave) return;
+            try {
+                const saved = localStorage.getItem('pro_tracker_state_hu_v2');
+                if (!saved) return;
+                const parsed = JSON.parse(saved);
+                const hasData = Object.values(parsed.modules || {}).some(m => (m.eventsLog || []).length > 0);
+                if (hasData && confirm("Van elmentett kódolási munkamenet. Betöltsem, hogy a report abból készüljön?")) {
+                    Object.assign(state, parsed);
+                    if (!state.matchMeta) state.matchMeta = {};
+                    if (state.mode === 'post') $('mode-post').checked = true; else $('mode-live').checked = true;
+                    if (Object.values(state.modules).some(m => m.timerRunning) && !timerInterval) {
+                        timerInterval = setInterval(globalTick, 1000 / playbackSpeed);
+                    }
+                    window.hasLoadedSave = true;
+                }
+            } catch (e) { }
+        }
+
+        function openReport() {
+            loadSavedStateIfNeeded();
+            const meta = state.matchMeta || {};
+            if (meta.home && ($('homeName').value === 'HAZAI FC' || !$('homeName').value)) $('homeName').value = meta.home;
+            if (meta.away && ($('awayName').value === 'VENDÉG FC' || !$('awayName').value)) $('awayName').value = meta.away;
+            updateSessionStatus();
+            switchView('view-report');
+            if ($('pdf-wrapper').dataset.rendered === '1') $('pdf-wrapper').style.display = 'block';
+        }
+
+        function updateSessionStatus() {
+            const ft = state.modules.fieldtilt.eventsLog.length;
+            const pp = state.modules.ppda.eventsLog.length;
+            $('session-status').innerText = `Jelenlegi munkamenet: Alap statisztika – ${ft} esemény · PPDA – ${pp} esemény`;
+        }
+
+        function showError(msg) { const b = $('report-error'); b.style.display = 'block'; b.innerText = "🚨 HIBA:\n" + msg; }
+        function hideError() { $('report-error').style.display = 'none'; $('report-warn').style.display = 'none'; }
+        function showWarn(msg) { const w = $('report-warn'); w.style.display = 'block'; w.innerText = msg; }
+        function safeText(id, t) { const el = $(id); if (el) el.innerText = t; }
+
+        function readFileAsync(file, asDataUrl) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = () => reject(new Error("Nem sikerült beolvasni a fájlt: " + file.name));
+                if (asDataUrl) reader.readAsDataURL(file); else reader.readAsText(file, 'UTF-8');
+            });
+        }
+
+        async function previewLogo(inputId, imgId) {
+            const input = $(inputId), img = $(imgId);
+            if (input.files && input.files[0]) {
+                img.src = await readFileAsync(input.files[0], true);
+                img.classList.remove('hidden');
+            }
+        }
+
+        let chartJsPromise = null;
+        function ensureChartJs() {
+            if (window.Chart) return Promise.resolve();
+            if (chartJsPromise) return chartJsPromise;
+            chartJsPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+                s.onload = () => resolve();
+                s.onerror = () => { chartJsPromise = null; reject(new Error('A grafikonrajzoló (Chart.js) nem töltődött be – nincs internetkapcsolat?')); };
+                document.head.appendChild(s);
+            });
+            return chartJsPromise;
+        }
+
+        // ---------- CSV / munkamenet beolvasás egységes eseménylistává ----------
+        function parseCsvLine(line, delim) {
+            const out = []; let curCell = ''; let q = false;
+            for (let i = 0; i < line.length; i++) {
+                const c = line[i];
+                if (q) {
+                    if (c === '"') { if (line[i + 1] === '"') { curCell += '"'; i++; } else q = false; }
+                    else curCell += c;
+                } else if (c === '"') q = true;
+                else if (c === delim) { out.push(curCell); curCell = ''; }
+                else curCell += c;
+            }
+            out.push(curCell);
+            return out.map(s => s.trim());
+        }
+
+        function mmssToSec(s) {
+            const m = String(s || '').trim().match(/^(\d+):(\d{1,2})/);
+            return m ? parseInt(m[1]) * 60 + parseInt(m[2]) : NaN;
+        }
+
+        function sideOf(raw, homeName, awayName) {
+            const s = String(raw || '').trim().toLowerCase();
+            if (!s) return null;
+            if (s === 'hazai') return 'H';
+            if (s === 'vendég' || s === 'vendeg') return 'V';
+            if (homeName && s === homeName.trim().toLowerCase()) return 'H';
+            if (awayName && s === awayName.trim().toLowerCase()) return 'V';
+            return null;
+        }
+
+        function isHalfMarker(action) {
+            const a = String(action || '').toLowerCase();
+            return a === 'második félidő' || a.includes('játékrész vége') || a.includes('félidő vége');
+        }
+
+        function eventsFromModule(m) {
+            return {
+                events: m.eventsLog.map(e => ({ sec: e.rawSec, h2: !!e.isH2, side: sideOf(e.team), teamRaw: e.team, action: e.action, detail: e.detail || '' })),
+                endSec: m.matchSeconds,
+                summary: null
+            };
+        }
+
+        function eventsFromCsv(text, homeName, awayName) {
+            const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
+            const events = [];
+            let summary = null;
+            const hdrIdx = lines.findIndex(l => /^"?Modul"?\s*[,;]/i.test(l.trim()));
+
+            if (hdrIdx >= 0) {
+                // Részletes (advanced) formátum
+                const delim = lines[hdrIdx].trim().replace(/^"?Modul"?/i, '')[0] || ',';
+                const head = parseCsvLine(lines[hdrIdx], delim).map(h => h.toLowerCase());
+                const iT = head.indexOf('meccs ido'), iF = head.indexOf('felido'), iC = head.indexOf('csapat'),
+                    iE = head.indexOf('esemeny'), iR = head.indexOf('reszlet'), iO = head.indexOf('oldal');
+                for (let i = hdrIdx + 1; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    const c = parseCsvLine(lines[i], delim);
+                    const sec = mmssToSec(c[iT]);
+                    if (isNaN(sec)) continue;
+                    const teamRaw = c[iC] || '';
+                    let side = iO >= 0 ? sideOf(c[iO]) : null;
+                    if (!side) side = sideOf(teamRaw, homeName, awayName);
+                    events.push({ sec, h2: String(c[iF] || '').toUpperCase() === 'H2', side, teamRaw, action: c[iE] || '', detail: iR >= 0 ? (c[iR] || '') : '' });
+                }
+            } else {
+                // Régi (Original) formátum – visszafelé kompatibilitás
+                const delim = lines[0].indexOf(';') > -1 ? ';' : ',';
+                let inSummary = false, h2 = false;
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+                    if (line.includes('--- MECCS VEGI KIMUTATAS ---')) { inSummary = true; summary = {}; continue; }
+                    const c = parseCsvLine(line, line.indexOf(';') > -1 ? ';' : delim);
+                    if (inSummary) {
+                        if (c.length >= 7) {
+                            const s = sideOf(c[0]);
+                            if (s) summary[s] = { poss: parseInt(String(c[1]).replace('%', '')) || 0, maxSeq: c[4] || '-', ppda: c[6] || '-' };
+                        }
+                        continue;
+                    }
+                    if (c.length < 3) continue;
+                    const sec = mmssToSec(c[0]);
+                    if (isNaN(sec)) continue;
+                    if (isHalfMarker(c[2])) h2 = true;
+                    events.push({ sec, h2, side: sideOf(c[1], homeName, awayName), teamRaw: c[1], action: c[2], detail: c[3] || '' });
+                }
+            }
+            return { events, endSec: null, summary };
+        }
+
+        function possOf(e) {
+            const t = String(e.teamRaw || '').toLowerCase();
+            if (t === 'rendszer' || t === 'kint') return 'K';
+            if (e.action === 'Birtoklás váltás') {
+                const d = String(e.detail || '').toLowerCase();
+                return d === 'hazai' ? 'H' : ((d === 'vendeg' || d === 'vendég') ? 'V' : 'K');
+            }
+            return e.side || 'K';
+        }
+
+        const sortEv = (a, b) => (a.h2 === b.h2 ? a.sec - b.sec : (a.h2 ? 1 : -1));
+
+        function computeFieldTilt(src) {
+            const S = { counts: { H: {}, V: {} }, countsHT: { H: {}, V: {} }, goals: [], htMinute: null, passesByMinute: {}, maxMinute: 90 };
+            const inc = (o, side, a) => { o[side][a] = (o[side][a] || 0) + 1; };
+            [...src.events].sort(sortEv).forEach(e => {
+                const min = Math.floor(e.sec / 60) + 1;
+                if (min > S.maxMinute) S.maxMinute = min;
+                if (isHalfMarker(e.action)) { if (S.htMinute === null) S.htMinute = min; return; }
+                if (!e.side) return;
+                let a = e.action;
+                if (a === 'Támadó harmad passz') a = 'Tám. harmad passz';
+                if (a === 'Szabálytalanság') a = 'Falt';
+                inc(S.counts, e.side, a);
+                if (!e.h2) inc(S.countsHT, e.side, a);
+                if (a === 'Gól') S.goals.push({ minute: min, side: e.side });
+                if (a === 'Tám. harmad passz') {
+                    if (!S.passesByMinute[min]) S.passesByMinute[min] = { H: 0, V: 0 };
+                    S.passesByMinute[min][e.side]++;
+                }
+            });
+            S.get = (side, a) => S.counts[side][a] || 0;
+            S.getHT = (side, a) => S.countsHT[side][a] || 0;
+            return S;
+        }
+
+        function computePPDA(src) {
+            const P = { passes: { H: 0, V: 0 }, passesHT: { H: 0, V: 0 }, seqs: { H: [], V: [] }, poss: { H: 0, V: 0, K: 0 } };
+            const ev = [...src.events].sort(sortEv);
+            ev.forEach(e => {
+                if (e.action === 'Sikeres Passz' && e.side) { P.passes[e.side]++; if (!e.h2) P.passesHT[e.side]++; }
+                if (e.action === 'Szekvencia Vége' && e.side) { const n = parseInt(e.detail); if (!isNaN(n)) P.seqs[e.side].push(n); }
+            });
+            for (let i = 0; i < ev.length - 1; i++) {
+                if (ev[i].h2 === ev[i + 1].h2) { const d = ev[i + 1].sec - ev[i].sec; if (d > 0) P.poss[possOf(ev[i])] += d; }
+            }
+            if (ev.length && src.endSec !== null && src.endSec !== undefined) {
+                const d = src.endSec - ev[ev.length - 1].sec; if (d > 0) P.poss[possOf(ev[ev.length - 1])] += d;
+            }
+            const inPlay = P.poss.H + P.poss.V;
+            P.possPct = { H: inPlay > 0 ? Math.round(P.poss.H / inPlay * 100) : 0, V: inPlay > 0 ? Math.round(P.poss.V / inPlay * 100) : 0 };
+            const ppda = (opp) => P.seqs[opp].length ? (P.passes[opp] / P.seqs[opp].length).toFixed(2) : '-';
+            P.ppda = { H: ppda('V'), V: ppda('H') }; // a tracker logikája szerint: a csapat PPDA-ja az ellenfél passz/szekvencia aránya
+            P.maxSeq = { H: P.seqs.H.length ? Math.max(...P.seqs.H) : '-', V: P.seqs.V.length ? Math.max(...P.seqs.V) : '-' };
+            // Régi formátumú CSV összegzője elsőbbséget kap
+            if (src.summary) {
+                ['H', 'V'].forEach(s => {
+                    if (src.summary[s]) { P.possPct[s] = src.summary[s].poss; P.ppda[s] = src.summary[s].ppda; P.maxSeq[s] = src.summary[s].maxSeq; }
+                });
+            }
+            return P;
+        }
+
+        function generateBarHTML(label, homeVal, awayVal, homeHT, awayHT) {
+            const total = homeVal + awayVal;
+            const homePerc = total === 0 ? 50 : (homeVal / total) * 100;
+            const awayPerc = total === 0 ? 50 : (awayVal / total) * 100;
+            return `
+                <div class="stat-row">
+                    <div class="stat-val-home">${homeVal} <span style="font-size:0.65em; color:#888;">(${homeHT})</span></div>
+                    <div class="bar-wrapper">
+                        <div class="stat-name">${label}</div>
+                        <div class="bar-home" style="width: ${homePerc}%"></div>
+                        <div class="bar-away" style="width: ${awayPerc}%"></div>
+                    </div>
+                    <div class="stat-val-away">${awayVal} <span style="font-size:0.65em; color:#888;">(${awayHT})</span></div>
+                </div>`;
+        }
+
+        function pctBarHTML(label, h, v, hHT, vHT, marginTop) {
+            const ht = (x) => (x === null || x === undefined) ? '' : ` <span style="font-size:0.65em; color:#888;">(${x}%)</span>`;
+            return `
+                <div class="stat-row" style="margin-top: ${marginTop};">
+                    <div class="stat-val-home" style="color:#555;">${h}%${ht(hHT)}</div>
+                    <div class="bar-wrapper">
+                        <div class="stat-name">${label}</div>
+                        <div class="bar-home" style="width: ${h}%; background-color:#1E88E5;"></div>
+                        <div class="bar-away" style="width: ${v}%; background-color:#E53935;"></div>
+                    </div>
+                    <div class="stat-val-away" style="color:#555;">${v}%${ht(vHT)}</div>
+                </div>`;
+        }
+
+        function scorerLines(id) {
+            return $(id).value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function minuteOf(str) {
+            const m = String(str || '').match(/(\d+)\s*(?:\+\s*(\d+))?\s*'/);
+            return m ? parseInt(m[1]) + (m[2] ? parseInt(m[2]) : 0) : null;
+        }
+
+        async function generateReport(doPrint) {
+            hideError();
+            try {
+                const homeName = $('homeName').value.trim();
+                const awayName = $('awayName').value.trim();
+
+                // 1) Adatforrások: feltöltött CSV, különben a munkamenet
+                let ftSrc = null, ppSrc = null;
+                const fFt = $('csvFile').files[0], fPp = $('csvPossession').files[0];
+                if (fFt) ftSrc = eventsFromCsv(await readFileAsync(fFt), homeName, awayName);
+                else if (state.modules.fieldtilt.eventsLog.length) ftSrc = eventsFromModule(state.modules.fieldtilt);
+                if (fPp) ppSrc = eventsFromCsv(await readFileAsync(fPp), homeName, awayName);
+                else if (state.modules.ppda.eventsLog.length) ppSrc = eventsFromModule(state.modules.ppda);
+
+                if (ftSrc && !ftSrc.events.length) throw new Error('Az Alap statisztika CSV-ben nem találtam eseményt.');
+                if (ppSrc && !ppSrc.events.length) ppSrc = null;
+                if (!ftSrc && !ppSrc) throw new Error('Nincs statisztikai adat. Tölts fel CSV-t, vagy kódold le a meccset az Alap statisztika / PPDA modulban.');
+                if (ppSrc && ppSrc.events.some(e => e.action === 'Sikeres Passz' && !e.side)) {
+                    showWarn('Figyelem: a PPDA CSV egyes soraiban nem ismerhető fel a csapat. Írd be a csapatneveket pontosan úgy, ahogy exportáláskor megadtad, vagy exportáld újra a fájlt ezzel a verzióval.');
+                }
+
+                const FT = ftSrc ? computeFieldTilt(ftSrc) : null;
+                const PP = ppSrc ? computePPDA(ppSrc) : null;
+
+                // 2) Fejléc
+                safeText('renderHomeName', homeName || "HAZAI");
+                safeText('renderAwayName', awayName || "VENDÉG");
+                const infoParts = [$('championship').value.trim(), $('matchDate').value.trim(), $('matchLocation').value.trim()].filter(Boolean);
+                const ref = $('referee').value.trim();
+                if (ref) infoParts.push('Játékvezető: ' + ref);
+                const infoBar = $('renderMatchInfo');
+                infoBar.innerText = infoParts.join("  |  ");
+                infoBar.style.display = infoParts.length ? 'block' : 'none';
+
+                const setLogo = async (inputId, imgId, url) => {
+                    const f = $(inputId).files[0];
+                    if (f) $(imgId).src = await readFileAsync(f, true);
+                    else if (url) $(imgId).src = url;
+                };
+                await setLogo('homeLogo', 'renderHomeLogo', mlszLogos.home);
+                await setLogo('awayLogo', 'renderAwayLogo', mlszLogos.away);
+
+                const hG = FT ? FT.get('H', 'Gól') : 0, vG = FT ? FT.get('V', 'Gól') : 0;
+                const hGht = FT ? FT.getHT('H', 'Gól') : 0, vGht = FT ? FT.getHT('V', 'Gól') : 0;
+                safeText('renderFtScore', $('ftScoreIn').value.trim() || `${hG} - ${vG}`);
+                safeText('renderHtScore', $('htScoreIn').value.trim() || `${hGht} - ${vGht}`);
+
+                const hs = scorerLines('homeScorers'), as = scorerLines('awayScorers');
+                safeText('renderHomeScorers', hs.join(', '));
+                safeText('renderAwayScorers', as.join(', '));
+                $('renderScorers').style.display = (hs.length || as.length) ? 'flex' : 'none';
+
+                // 3) Sávos statisztikák
+                let html = '';
+                if (FT) {
+                    html += generateBarHTML("Kapura lövés", FT.get('H', 'Kapura lövés'), FT.get('V', 'Kapura lövés'), FT.getHT('H', 'Kapura lövés'), FT.getHT('V', 'Kapura lövés'));
+                    html += generateBarHTML("Szöglet", FT.get('H', 'Szöglet'), FT.get('V', 'Szöglet'), FT.getHT('H', 'Szöglet'), FT.getHT('V', 'Szöglet'));
+                    html += generateBarHTML("Szabálytalanság", FT.get('H', 'Falt'), FT.get('V', 'Falt'), FT.getHT('H', 'Falt'), FT.getHT('V', 'Falt'));
+                    html += generateBarHTML("Les", FT.get('H', 'Les'), FT.get('V', 'Les'), FT.getHT('H', 'Les'), FT.getHT('V', 'Les'));
+                }
+                if (PP) {
+                    html += generateBarHTML("Passzok száma", PP.passes.H, PP.passes.V, PP.passesHT.H, PP.passesHT.V);
+                    if (PP.possPct.H > 0 || PP.possPct.V > 0) html += pctBarHTML('LABDABIRTOKLÁS (%)', PP.possPct.H, PP.possPct.V, null, null, '40px');
+                }
+                if (FT) {
+                    const hp = FT.get('H', 'Tám. harmad passz'), vp = FT.get('V', 'Tám. harmad passz');
+                    const hpt = FT.getHT('H', 'Tám. harmad passz'), vpt = FT.getHT('V', 'Tám. harmad passz');
+                    const ftH = hp + vp > 0 ? Math.round(hp / (hp + vp) * 100) : 50;
+                    const ftH_ht = hpt + vpt > 0 ? Math.round(hpt / (hpt + vpt) * 100) : 50;
+                    const hasPoss = PP && (PP.possPct.H > 0 || PP.possPct.V > 0);
+                    html += pctBarHTML('FIELD TILT (%)', ftH, 100 - ftH, ftH_ht, 100 - ftH_ht, hasPoss ? '0px' : '40px');
+                }
+                $('bar-stats-container').innerHTML = html;
+
+                $('ppdaBlock').style.display = PP ? 'grid' : 'none';
+                if (PP) {
+                    safeText('renderHomePPDA', PP.ppda.H); safeText('renderAwayPPDA', PP.ppda.V);
+                    safeText('renderHomeMaxSeq', PP.maxSeq.H); safeText('renderAwayMaxSeq', PP.maxSeq.V);
+                }
+
+                const wrapper = $('pdf-wrapper');
+                wrapper.style.display = 'block';
+                wrapper.dataset.rendered = '1';
+
+                // 4) Field Tilt grafikon
+                $('page2').style.display = FT ? 'block' : 'none';
+                if (FT) {
+                    let chartOk = true;
+                    try { await ensureChartJs(); } catch (e) { chartOk = false; $('page2').style.display = 'none'; showWarn(e.message + ' A grafikon kimarad a jelentésből.'); }
+                    if (chartOk) {
+                        // Gólok a grafikonon: kódolt gólok, ha nincs, az MLSZ gólszerzők percei
+                        let goals = FT.goals.map(g => ({ minute: g.minute, team: g.side === 'H' ? 'Hazai' : 'Vendég' }));
+                        if (!goals.length) {
+                            hs.forEach(l => { const mi = minuteOf(l); if (mi) goals.push({ minute: mi, team: 'Hazai' }); });
+                            as.forEach(l => { const mi = minuteOf(l); if (mi) goals.push({ minute: mi, team: 'Vendég' }); });
+                        }
+                        let maxMinute = FT.maxMinute;
+                        goals.forEach(g => { if (g.minute > maxMinute) maxMinute = g.minute; });
+
+                        const labels = [], data = [];
+                        for (let m = 1; m <= maxMinute; m++) {
+                            labels.push(m);
+                            let hSum = 0, vSum = 0;
+                            for (let j = Math.max(1, m - 9); j <= m; j++) {
+                                if (FT.passesByMinute[j]) { hSum += FT.passesByMinute[j].H; vSum += FT.passesByMinute[j].V; }
+                            }
+                            data.push(hSum + vSum > 0 ? ((hSum - vSum) / (hSum + vSum)) * 100 : 0);
+                        }
+                        const goalPoints = goals.map(g => ({ x: g.minute, y: data[g.minute - 1] || 0, team: g.team }));
+                        renderChart(labels, data, goalPoints, FT.htMinute, null);
+                    }
+                }
+
+                wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (doPrint) setTimeout(() => window.print(), 800);
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        const periodLinesPlugin = {
+            id: 'periodLinesPlugin',
+            afterDraw(chart) {
+                const htMin = chart.config.options.htMinute;
+                const ftMin = chart.config.options.ftMinute;
+                const linesToDraw = [];
+                if (htMin) linesToDraw.push({ min: htMin, text: '1. FÉLIDŐ' });
+                if (ftMin) linesToDraw.push({ min: ftMin, text: 'VÉGE' });
+                if (linesToDraw.length === 0) return;
+
+                const yAxis = chart.scales.y;
+                const ctx = chart.ctx;
+                linesToDraw.forEach(line => {
+                    const index = line.min - 1;
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data || !meta.data[index]) return;
+                    const x = meta.data[index].x;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(x, yAxis.top);
+                    ctx.lineTo(x, yAxis.bottom);
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'rgba(50, 50, 50, 0.8)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.fillRect(x - 30, yAxis.top, 60, 20);
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(line.text, x, yAxis.top + 10);
+                    ctx.restore();
+                });
+            }
+        };
+
+        function renderChart(labels, data, goals, htMinute, ftMinute) {
+            const ctx = $('fieldTiltChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            const homeGoals = goals.filter(g => g.team === 'Hazai').map(g => ({ x: g.x, y: g.y }));
+            const awayGoals = goals.filter(g => g.team === 'Vendég').map(g => ({ x: g.x, y: g.y }));
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                plugins: [periodLinesPlugin],
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Területi Dominancia', data: data, borderColor: '#888', borderWidth: 2,
+                            fill: { target: 'origin', above: 'rgba(30, 136, 229, 0.4)', below: 'rgba(229, 57, 53, 0.4)' },
+                            tension: 0.4, pointRadius: 0
+                        },
+                        { label: 'Hazai Gól', data: homeGoals, type: 'scatter', backgroundColor: '#1E88E5', borderColor: '#fff', borderWidth: 2, pointRadius: 8, pointStyle: 'circle' },
+                        { label: 'Vendég Gól', data: awayGoals, type: 'scatter', backgroundColor: '#E53935', borderColor: '#fff', borderWidth: 2, pointRadius: 8, pointStyle: 'circle' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    htMinute: htMinute, ftMinute: ftMinute,
+                    scales: {
+                        y: {
+                            min: -100, max: 100,
+                            grid: { color: '#e0e0e0', lineWidth: 1 },
+                            ticks: { color: '#555', font: { weight: 'bold' }, callback: v => v === 0 ? 'EGYENSÚLY (0)' : (v > 0 ? v + '% (HAZAI)' : Math.abs(v) + '% (VENDÉG)') }
+                        },
+                        x: {
+                            grid: {
+                                color: (context) => {
+                                    if (context.tick.value === undefined) return '#e0e0e0';
+                                    const minute = context.tick.value + 1;
+                                    return (minute === 1 || minute % 5 === 0) ? '#e0e0e0' : 'rgba(0,0,0,0)';
+                                }
+                            },
+                            ticks: {
+                                color: '#555', autoSkip: false, maxRotation: 0,
+                                callback: (val, index) => { const minute = index + 1; return (minute === 1 || minute % 5 === 0) ? minute : ''; }
+                            },
+                            title: { display: true, text: 'Mérkőzés percei', color: '#555', font: { weight: 'bold' } }
+                        }
+                    },
+                    plugins: { legend: { labels: { color: '#333', font: { weight: 'bold' } } } }
+                }
+            });
+        }
+
+        /* ---------------------- MLSZ ADATBANK IMPORT ---------------------- */
+        function setMlszStatus(t, cls) { const el = $('mlsz-status'); el.className = cls || ''; el.innerText = t || ''; }
+
+        function huTitle(s) {
+            return String(s || '').trim().toLocaleLowerCase('hu-HU').replace(/(^|[\s\-.])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('hu-HU'));
+        }
+
+        function normDate(s) {
+            const m = String(s || '').match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(?:-\s*(\d{1,2}:\d{2}))?/);
+            if (!m) return '';
+            return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}${m[4] ? ' ' + m[4] : ''}`;
+        }
+
+        async function fetchWithTimeout(url, ms) {
+            const ctl = new AbortController();
+            const t = setTimeout(() => ctl.abort(), ms);
+            try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(t); }
+        }
+
+        async function fetchMlszHtml(url) {
+            const attempts = [
+                url,
+                'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+                'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(url)
+            ];
+            for (const u of attempts) {
+                try {
+                    const r = await fetchWithTimeout(u, 12000);
+                    if (!r.ok) continue;
+                    const t = await r.text();
+                    if (t.includes('match-result') || t.includes('team_name')) return t;
+                } catch (e) { /* következő próbálkozás */ }
+            }
+            throw new Error('Az MLSZ oldalt nem sikerült automatikusan letölteni (a böngésző biztonsági okból tiltja más oldalak közvetlen olvasását).');
+        }
+
+        async function mlszImport() {
+            let url = $('mlszUrl').value.trim();
+            if (!url) return setMlszStatus('Add meg az MLSZ adatbank mérkőzés linkjét.', 'err');
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            if (!/mlsz\.hu/i.test(url)) return setMlszStatus('Ez nem MLSZ adatbank link (adatbank.mlsz.hu/match/...).', 'err');
+            setMlszStatus('Betöltés…', 'busy');
+            try {
+                const html = await fetchMlszHtml(url);
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const d = parseMlszDoc(doc);
+                if (!d.home || !d.away) throw new Error('Az oldalon nem találtam mérkőzésadatokat. Biztosan egy mérkőzés oldal linkje?');
+                applyMlszData(d);
+            } catch (err) {
+                setMlszStatus(err.message + '\nHasználd a lenti „Kézi beillesztés” lehetőséget – 10 másodperc az egész.', 'err');
+                $('mlsz-paste-box').open = true;
+            }
+        }
+
+        // HTML-ből (letöltött oldal vagy beillesztett tartalom)
+        function parseMlszDoc(doc) {
+            const q = (s) => doc.querySelector(s);
+            const txt = (el) => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+            const d = { goals: [] };
+            d.header = txt(q('#headerText') || q('h1.container_title'));
+            d.date = normDate(txt(q('.match_data_date')));
+            const lp = [...doc.querySelectorAll('.left-datas p')];
+            if (lp.length > 1) d.venue = txt(lp[1]);
+            if (lp.length > 3) d.competition = txt(lp[3]);
+            doc.querySelectorAll('.right-datas .detail').forEach(det => {
+                const label = txt(det.querySelector('.dataname'));
+                const val = txt(det.querySelector('.datas'));
+                if (label === 'Játékvezető' && val) d.referee = huTitle(val);
+            });
+            d.home = txt(q('.left-team .team_name')) || txt(q('.homeTeam'));
+            d.away = txt(q('.right-team .team_name')) || txt(q('.guestTeam'));
+            const logoOf = (sel) => {
+                const el = q(sel); if (!el) return null;
+                const m = (el.getAttribute('style') || '').match(/url\((?:&quot;|["'])?(.*?)(?:&quot;|["'])?\)/);
+                return m ? m[1] : null;
+            };
+            d.homeLogo = logoOf('.left-team .teamicon');
+            d.awayLogo = logoOf('.right-team .teamicon');
+            if (!d.homeLogo || !d.awayLogo) {
+                const all = (doc.documentElement.innerHTML.match(/https?:\/\/[^"'()\s]*EgyesuletLogo\/[^"'()\s&]+/g) || []);
+                if (!d.homeLogo && all[0]) d.homeLogo = all[0];
+                if (!d.awayLogo && all[1]) d.awayLogo = all[1];
+            }
+            const scoreSpan = q('.match-result span'), htP = q('.match-result p');
+            d.ft = txt(scoreSpan).replace(/\s*-\s*/, ' - ');
+            d.ht = txt(htP).replace(/[()]/g, '').trim().replace(/\s*-\s*/, ' - ');
+
+            const golHeader = [...doc.querySelectorAll('h1, h2, h3, .matchHeader')].find(h => txt(h) === 'Gólok');
+            // Csak a "Gólok" fejléc utáni táblázat(ok) sorai, a következő fejlécig
+            const goalRows = [];
+            let sib = golHeader ? golHeader.nextElementSibling : null;
+            while (sib && !sib.matches('h1, h2, h3, .matchHeader')) {
+                if (sib.matches('tr')) goalRows.push(sib); else goalRows.push(...sib.querySelectorAll('tr'));
+                sib = sib.nextElementSibling;
+            }
+            if (goalRows.length) {
+                goalRows.filter(tr => tr.querySelector('.goals_intimes')).forEach(tr => {
+                    [['H', tr.querySelector('.left_team_player')], ['V', tr.querySelector('.right_team_player')]].forEach(([side, td]) => {
+                        if (!td) return;
+                        const a = td.querySelector('a');
+                        const name = txt(a);
+                        if (!name) return;
+                        const mm = td.textContent.match(/(\d+\s*(?:\+\s*\d+)?)\s*'/);
+                        d.goals.push({ side, name: huTitle(name), minute: mm ? mm[1].replace(/\s/g, '') : '', own: /own_goal/.test(td.innerHTML) });
+                    });
+                });
+            }
+            return d;
+        }
+
+        // Sima szövegből (Ctrl+A, Ctrl+C a megjelenített oldalon)
+        function parseMlszText(t) {
+            const lines = String(t).split(/\r?\n/).map(s => s.replace(/\u00a0/g, ' ').trim()).filter(Boolean);
+            const d = { goals: [] };
+            const dateIdx = lines.findIndex(l => /^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.?\s*-\s*\d{1,2}:\d{2}/.test(l));
+            if (dateIdx < 0) return d;
+            d.date = normDate(lines[dateIdx]);
+            if (dateIdx > 0 && /forduló/i.test(lines[dateIdx - 1])) d.header = lines[dateIdx - 1];
+            d.venue = lines[dateIdx + 1] || '';
+            d.competition = lines[dateIdx + 3] || '';
+            const refIdx = lines.indexOf('Játékvezető', dateIdx);
+            const labels = ['Tartalékjátékvezető', 'Asszisztensek', 'Alapvonali játékvezetők'];
+            if (refIdx > 0 && lines[refIdx + 1] && !labels.includes(lines[refIdx + 1])) d.referee = huTitle(lines[refIdx + 1]);
+
+            const scoreRe = /^\d+\s*-\s*\d+$/;
+            let sIdx = -1;
+            for (let i = dateIdx + 1; i < lines.length - 1; i++) {
+                if (scoreRe.test(lines[i]) && /^\(\s*\d+\s*-\s*\d+\s*\)$/.test(lines[i + 1])) { sIdx = i; break; }
+            }
+            if (sIdx < 0) return d;
+            d.ft = lines[sIdx].replace(/\s*-\s*/, ' - ');
+            d.ht = lines[sIdx + 1].replace(/[()]/g, '').trim().replace(/\s*-\s*/, ' - ');
+            const form = /^(GY|V|D)$/;
+            const isName = (l) => l && !form.test(l) && !/^\d+'$/.test(l) && !scoreRe.test(l);
+            if (isName(lines[sIdx + 2]) && isName(lines[sIdx + 3])) { d.home = lines[sIdx + 2]; d.away = lines[sIdx + 3]; }
+            else {
+                let i = sIdx - 1; while (i >= 0 && form.test(lines[i])) i--; d.away = lines[i];
+                i--; while (i >= 0 && form.test(lines[i])) i--; d.home = lines[i];
+            }
+
+            // Gólok: a hazai gól sora "név, perc, állás", a vendégé "állás, perc, név"
+            const gi = lines.indexOf('Gólok', sIdx);
+            if (gi > 0) {
+                let end = lines.indexOf('Csapatok', gi); if (end < 0) end = lines.length;
+                const tok = lines.slice(gi + 1, end).map(l => {
+                    if (scoreRe.test(l)) { const p = l.split('-').map(x => parseInt(x)); return { t: 's', h: p[0], a: p[1] }; }
+                    if (/^\d+\s*(\+\s*\d+)?\s*'$/.test(l)) return { t: 'm', v: l.replace(/[\s']/g, '') };
+                    return { t: 'n', v: l };
+                });
+                let pH = 0, pA = 0, lastS = -1;
+                tok.forEach((tk, k) => {
+                    if (tk.t !== 's') return;
+                    const side = tk.h > pH ? 'H' : 'V';
+                    let name = '', minute = '';
+                    if (side === 'H') {
+                        for (let j = k - 1; j > lastS; j--) { if (!minute && tok[j].t === 'm') minute = tok[j].v; if (!name && tok[j].t === 'n') name = tok[j].v; }
+                    } else {
+                        for (let j = k + 1; j < tok.length && tok[j].t !== 's'; j++) { if (!minute && tok[j].t === 'm') minute = tok[j].v; if (!name && tok[j].t === 'n') name = tok[j].v; }
+                    }
+                    if (name) d.goals.push({ side, name: huTitle(name), minute, own: false });
+                    pH = tk.h; pA = tk.a; lastS = k;
+                });
+            }
+            return d;
+        }
+
+        function applyMlszData(d) {
+            if (d.header || d.competition) $('championship').value = d.header || d.competition;
+            if (d.date) $('matchDate').value = d.date;
+            if (d.venue) $('matchLocation').value = d.venue;
+            if (d.referee) $('referee').value = d.referee;
+            if (d.home) $('homeName').value = d.home;
+            if (d.away) $('awayName').value = d.away;
+            if (d.ft) $('ftScoreIn').value = d.ft;
+            if (d.ht) $('htScoreIn').value = d.ht;
+            const fmt = (g) => `${g.name}${g.minute ? ' ' + g.minute + "'" : ''}${g.own ? ' (öngól)' : ''}`;
+            $('homeScorers').value = d.goals.filter(g => g.side === 'H').map(fmt).join('\n');
+            $('awayScorers').value = d.goals.filter(g => g.side === 'V').map(fmt).join('\n');
+
+            mlszLogos = { home: d.homeLogo || null, away: d.awayLogo || null };
+            [['homeLogoPrev', mlszLogos.home, 'homeLogo'], ['awayLogoPrev', mlszLogos.away, 'awayLogo']].forEach(([imgId, url, inputId]) => {
+                if (url && !$(inputId).files[0]) { $(imgId).src = url; $(imgId).classList.remove('hidden'); }
+            });
+
+            const filled = [d.date && 'dátum', d.venue && 'helyszín', d.referee && 'játékvezető', (d.home && d.away) && 'csapatok', d.ft && 'eredmény', d.goals.length && `${d.goals.length} gól`, (d.homeLogo || d.awayLogo) && 'címerek'].filter(Boolean);
+            setMlszStatus(`✅ ${d.home} – ${d.away}  ${d.ft || ''}${d.ht ? ' (' + d.ht + ')' : ''}\nKitöltve: ${filled.join(', ')}. Ellenőrizd az adatokat lent.`, 'ok');
+        }
+
+        function handleMlszPaste(e) {
+            const cd = e.clipboardData || window.clipboardData;
+            if (!cd) return;
+            const html = cd.getData('text/html');
+            const text = cd.getData('text/plain');
+            e.preventDefault();
+            $('mlszPaste').value = (text || '').slice(0, 400) + ((text || '').length > 400 ? ' …' : '');
+            processMlszPasted(html, text);
+        }
+
+        function processMlszPasted(html, text) {
+            let d = null;
+            // 1) Forráskód (Ctrl+U) beillesztve szövegként
+            if (text && /<html|<div[\s>]/i.test(text)) {
+                d = parseMlszDoc(new DOMParser().parseFromString(text, 'text/html'));
+            }
+            // 2) A megjelenített oldal kijelölése (HTML formátum)
+            if ((!d || !d.home) && html) {
+                const fromHtml = parseMlszDoc(new DOMParser().parseFromString(html, 'text/html'));
+                if (fromHtml.home && fromHtml.away) d = fromHtml;
+            }
+            // 3) Sima szöveg
+            if ((!d || !d.home) && text) {
+                const fromText = parseMlszText(text);
+                if (fromText.home && fromText.away) {
+                    if (d && d.homeLogo) { fromText.homeLogo = d.homeLogo; fromText.awayLogo = d.awayLogo; }
+                    else if (html) {
+                        const all = html.match(/https?:\/\/[^"'()\s]*EgyesuletLogo\/[^"'()\s&]+/g) || [];
+                        fromText.homeLogo = all[0] || null; fromText.awayLogo = all[1] || null;
+                    }
+                    d = fromText;
+                }
+            }
+            if (!d || !d.home || !d.away) {
+                setMlszStatus('A beillesztett tartalomban nem találtam mérkőzésadatokat. Az MLSZ mérkőzés oldalán nyomj Ctrl+A, Ctrl+C-t, majd illeszd be újra.', 'err');
+                return;
+            }
+            applyMlszData(d);
+        }
+
+        $('mlszPaste').addEventListener('paste', handleMlszPaste);
+        $('mlszPaste').addEventListener('change', () => { const v = $('mlszPaste').value; if (v.length > 50) processMlszPasted('', v); });
+    </script>
+</body>
+</html>
