@@ -1,4 +1,4 @@
-Üdv a Match Tracker Pro használati útmutatójában! ⚽📊
+Üdv a FootballTracker használati útmutatójában! ⚽📊
 
 
 Ez a program egy könnyen kezelhető mérkőzéselemző szoftver, amely közvetlenül a webböngésződben fut. Nincs szükség telepítésre, regisztrációra és mivel az adatok a saját gépeden tárolódnak, akár internetkapcsolat nélkül, a pálya szélén is hibátlanul működik. (Internet csak a YouTube videókhoz, az MLSZ adatbank importhoz és a report grafikonjához kell.)

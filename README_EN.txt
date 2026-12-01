@@ -1,4 +1,4 @@
-Welcome to the Match Tracker Pro user guide! ⚽📊
+Welcome to the FootballTracker user guide! ⚽📊
 
 
 This program is an easy-to-use match analysis tool that runs directly in your web browser. No installation or registration is needed, and because the data is stored on your own computer, it works flawlessly even without an internet connection, right at the side of the pitch. (Internet is only needed for YouTube videos, the MLSZ database import and the report chart.)
