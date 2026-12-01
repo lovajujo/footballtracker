@@ -23,6 +23,12 @@ Amikor megnyitod a programot, a főmenü fogad, ahol kiválaszthatod, hogy milye
 📄 Post-match report generálása: A kódolt adatokból nyomtatható / PDF-be menthető mérkőzésjelentést készít (lásd 8. pont).
 
 
+🌐 Nyelv (HU / EN): A jobb felső sarokban lévő HU / EN gombbal bármikor válthatsz magyar és angol nyelv között, akár kódolás közben is. A program megjegyzi a választást. A nyelvváltás a felületet és a post-match report szövegét érinti. A CSV export mindig angol nyelvű. A korábbi, magyar fejlécű CSV-ket és projektfájlokat a program továbbra is be tudja olvasni.
+
+
+ⓘ Súgó: a nyelvváltó melletti ⓘ ikonra kattintva ez az útmutató a programon belül is bármikor megnyitható, a kiválasztott nyelven.
+
+
 2. A Két Fő Üzemmód: ÉLŐ vs. UTÓLAGOS
 Bármelyik modulba lépsz be, legfelül ki kell választanod, hogyan dolgozol. Figyelem: A két mód közötti váltás törli az addig rögzített adatokat az adott modulban, ezért ezt mindig a munka legelején állítsd be! (Tipp: ha élőről utólagosra váltanál, mentsd le a projektet (lásd később), majd töltsd vissza.)
 
@@ -144,12 +150,13 @@ Ha a videó nem játszható le, az óra a régi módon, videó nélkül működi
 
 
 7. Exportálás (A Letöltött Adatok)
-A képernyő alján lévő 💾 ADATOK EXPORTÁLÁSA (CSV) gombbal exportálhatod a munkádat Excelbe, Power BI-ba vagy más táblázatkezelőbe. Egyetlen, részletes formátum van:
+A képernyő alján lévő 💾 ADATOK EXPORTÁLÁSA (CSV) gombbal exportálhatod a munkádat Excelbe vagy más táblázatkezelőbe. Egyetlen, részletes formátum van, és a CSV mindig angol nyelvű (a felület nyelvétől függetlenül):
 
 
-A fájl elején a videó link és a félidők videós kezdőideje szerepel, alatta az események táblázata: Modul, Meccs Ido, Video Ido, Felido, Csapat, Esemeny, Reszlet, Video Link, Oldal.
+A fájl elején a videó link és a félidők videós kezdőideje szerepel (Video URL, 1st Half Video Start, 2nd Half Video Start), alatta az események táblázata: Module, Match Time, Video Time, Half, Team, Event, Detail, Video Link, Side.
+Az események angol néven szerepelnek (pl. Shot on target, Goal, Corner, Final third pass, Offside, Foul, Successful pass, Sequence end, Possession change, Second half). A saját egyedi címkék azon a néven, ahogy megadtad őket.
 Ha megadtál videó URL-t, a Video Link oszlopban minden eseményhez generálódik egy kattintható link. Csak rákattintasz Excelben, és a videó hajszálpontosan a lövésnél vagy a passznál fog elindulni!
-Az Oldal oszlop (Hazai / Vendég) a post-match report miatt került be, a csapatnévtől függetlenül jelzi az oldalt.
+A Team oszlopban a megadott csapatnév, a Side oszlopban az oldal (Home / Away) szerepel – ez utóbbi alapján ismeri fel a post-match report a csapatokat.
 A program megjegyzi a legutóbb megadott csapatneveket, korosztályt és dátumot, így a következő exportnál már csak jóvá kell hagyni őket.
 
 
