@@ -1,4 +1,4 @@
-Welcome to the FootballTracker user guide! ⚽📊
+Welcome to the Match Tracker Pro user guide! ⚽📊
 
 
 This program is an easy-to-use match analysis tool that runs directly in your web browser. No installation or registration is needed, and because the data is stored on your own computer, it works flawlessly even without an internet connection, right at the side of the pitch. (Internet is only needed for YouTube videos, the MLSZ database import and the report chart.)
@@ -14,7 +14,7 @@ When you open the program, the main menu greets you, where you can choose what k
 ⚽ Basic stats (Field Tilt): For recording classic match events (Shot on target, Goal, Corner, Final third pass, Offside, Foul).
 
 
-📊 Possession (PPDA): A special module for measuring pressing efficiency (PPDA) and net possession time. Here you count each team's successful passes and uninterrupted pass sequences.
+📊 Possession & passes: A module for measuring possession time and passing. Here you count each team's successful passes and uninterrupted pass sequences.
 
 
 ⚙️ Custom Coding Panel: If the two above are not enough, you can create your own buttons here (e.g. pressing, build-up, transition).
@@ -82,8 +82,8 @@ C) Made a mistake? No problem!
 If you pressed the wrong button by accident, just click the ↩ UNDO (Z) button (or press the Z key). This immediately deletes the last event and, in post-match mode, resets the clock (and the video) to the time of the deleted event. You can even undo the start of the second half with it!
 
 
-4. Using the PPDA module
-The PPDA (Passes Per Defensive Action) module works a little differently from the others, because here we follow continuous ball possession.
+4. Using the Possession module
+The Possession module works a little differently from the others, because here we follow continuous ball possession.
 
 
 Setting possession (keys 1, 2, 3): You always need to indicate who has the ball (Home, Out of play or Away). Click the boxes or use the number keys.
@@ -97,6 +97,14 @@ End of sequence (keys A, D): If the team loses the ball (or it goes out), close 
 
 Tip: The program is smart. If the ball is "Out of play" but you press the Home pass (Q) button, it automatically gives possession to the home team, no need to switch it separately! The same goes for passes: when possession changes, the system automatically closes the previous sequence, so you don't even need to use the end of sequence button.
 Example: the home team made three passes, then the away team won the ball. It is enough to click away possession, and the home pass sequence is closed as well.
+
+
+Metrics calculated by the module (per team, always computed from the recorded rows):
+ - Opponent passes per regain: the opponent's successful passes divided by the team's regains. A regain is when possession goes directly from the opponent to the team. If the ball was "Out of play" before (or after half-time), it is a restart, not a regain. Lower means the opponent gets fewer passes per regain.
+ - Possessions with a completed pass (%): the team's closed pass sequences divided by the possession changes to the team.
+ - Average passes per sequence: the team's successful passes divided by its closed sequences.
+ - Longest pass sequence and possession share (time based).
+Important: "Opponent passes per regain" is not PPDA. This tool has no pitch locations or defensive-action tags, so it counts all opponent passes per regain from the opponent.
 
 
 5. Saving and loading a project (continuing your work)
@@ -171,8 +179,8 @@ Every filled field can be freely corrected afterwards.
 
 
 B) Statistics data
-If you don't upload a file, the report is built from the current session data (Basic stats and PPDA module) – no export needed.
-You can also upload CSV files (Basic stats CSV and PPDA CSV). Older CSV formats work too.
+If you don't upload a file, the report is built from the current session data (Basic stats and Possession module) – no export needed.
+You can also upload CSV files (Basic stats CSV and Possession CSV). Older CSV formats (e.g. earlier PPDA_….csv files) work too; the metrics are always computed from the rows, the summary block at the end of a file is not used.
 If the Final score / Half-time score field is empty, the report calculates it from the coded goals.
 
 

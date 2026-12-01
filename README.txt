@@ -1,4 +1,4 @@
-Üdv a FootballTracker használati útmutatójában! ⚽📊
+Üdv a Match Tracker Pro használati útmutatójában! ⚽📊
 
 
 Ez a program egy könnyen kezelhető mérkőzéselemző szoftver, amely közvetlenül a webböngésződben fut. Nincs szükség telepítésre, regisztrációra és mivel az adatok a saját gépeden tárolódnak, akár internetkapcsolat nélkül, a pálya szélén is hibátlanul működik. (Internet csak a YouTube videókhoz, az MLSZ adatbank importhoz és a report grafikonjához kell.)
@@ -14,7 +14,7 @@ Amikor megnyitod a programot, a főmenü fogad, ahol kiválaszthatod, hogy milye
 ⚽ Alap statisztika (Field Tilt): A klasszikus meccsesemények rögzítésére szolgál (Kapura lövés, Gól, Szöglet, Támadó harmadba adott passz, Les, Falt).
 
 
-📊 Labdabirtoklás (PPDA): Speciális modul a letámadás hatékonyságának (PPDA) és a tiszta labdabirtoklási időnek a mérésére. Itt a csapatok sikeres passzait és a megszakítás nélküli passz-szekvenciákat tudod számolni.
+📊 Labdabirtoklás & passzok: A labdabirtoklási idő és a passzjáték mérésére szolgáló modul. Itt a csapatok sikeres passzait és a megszakítás nélküli passz-szekvenciákat tudod számolni.
 
 
 ⚙️ Egyedi Kódoló Panel: Ha a fenti kettő nem elég, itt te magad hozhatsz létre saját gombokat (pl. letámadás, labdakihozatal, átmenet).
@@ -82,8 +82,8 @@ C) Hibáztál? Semmi gond!
 Ha véletlenül rossz gombot nyomtál meg, csak kattints a ↩ VISSZAVONÁS (Z) gombra (vagy nyomd meg a Z betűt a billentyűzeten). Ez azonnal törli a legutolsó eseményt, valamint utólagos módban visszaállítja az órát (és a videót) a törölt esemény időpontjába. Akár a "Második félidő" elindítását is visszavonhatod vele!
 
 
-4. A PPDA modul használata
-A PPDA (Passes Per Defensive Action) modul picit máshogy működik, mint a többi, mivel itt a labda folyamatos birtoklását figyeljük.
+4. A Birtoklás modul használata
+A Birtoklás modul picit máshogy működik, mint a többi, mivel itt a labda folyamatos birtoklását figyeljük.
 
 
 Birtoklás beállítása (1, 2, 3 gombok): Mindig jelezned kell, kinél van a labda (Hazai, Kint, vagy Vendég). Kattints a dobozokra, vagy használd a számokat a billentyűzeten.
@@ -97,6 +97,14 @@ Szekvencia vége (A, D gombok): Ha a csapat elveszti a labdát (vagy kimegy), z�
 
 Tipp: A program okos. Ha a labda "Kint" van, de te megnyomod a Hazai passz (Q) gombot, automatikusan a hazaikhoz adja a birtoklást, nem kell külön átállítanod! Ugyanez igaz a passzokra is: ha birtoklás váltás történik, akkor automatikus lezárja a rendszer a legutóbbi szekvenciát, így a szekvencia vége gombot nem is kell használnod.
 Példa: passzolt hármat a hazai csapat, majd a vendég csapat megszerezte a labdát. Ekkor elég a vendég birtoklásra kattintanod, ezzel a hazai passz szekvencia is lezárul.
+
+
+A modul által számolt mutatók (csapatonként, mindig a rögzített sorokból számolva):
+ - Ellenfél passzai labdaszerzésenként: az ellenfél sikeres passzainak száma osztva a csapat labdaszerzéseinek számával. Labdaszerzés az, amikor a birtoklás közvetlenül az ellenféltől kerül a csapathoz. Ha a labda előtte „Kint” volt (vagy félidő után), az újraindítás, nem labdaszerzés. Minél kisebb az érték, annál kevesebb passzt engedünk az ellenfélnek egy-egy labdaszerzésig.
+ - Labdabirtoklások sikeres passzal (%): a csapat lezárt passz-szekvenciáinak száma osztva a csapathoz kerülő birtoklásváltások számával.
+ - Átlagos passzszám szekvenciánként: a csapat sikeres passzai osztva a lezárt szekvenciák számával.
+ - Leghosszabb passzszekvencia és labdabirtoklási arány (idő alapján).
+Fontos: az „Ellenfél passzai labdaszerzésenként” nem PPDA. A program nem rögzít pályapozíciót és védekező akciókat, ezért az ellenfél összes passzát számolja az ellenféltől visszaszerzett labdánként.
 
 
 5. Projekt Mentése és Betöltése (A munka folytatása)
@@ -171,8 +179,8 @@ Minden kitöltött mező utólag szabadon javítható.
 
 
 B) Statisztikai adatok
-Ha nem töltesz fel fájlt, a report a jelenlegi munkamenet adataiból készül (Alap statisztika és PPDA modul) – nem kell exportálni sem.
-Feltölthetsz CSV fájlokat is (Alap statisztika CSV és PPDA CSV). A régi formátumú (Original) CSV-k is működnek.
+Ha nem töltesz fel fájlt, a report a jelenlegi munkamenet adataiból készül (Alap statisztika és Birtoklás modul) – nem kell exportálni sem.
+Feltölthetsz CSV fájlokat is (Alap statisztika CSV és Birtoklás CSV). A régi formátumú CSV-k (pl. a korábbi PPDA_….csv fájlok) is működnek; a mutatókat a program mindig a sorokból számolja, a fájl végi összegzőt nem használja.
 Ha a Végeredmény / Félidei eredmény mező üres, a report a kódolt gólokból számol.
 
 

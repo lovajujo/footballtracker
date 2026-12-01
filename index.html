@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>FootballTracker</title>
+    <title>Football Tracker Pro v3</title>
     <style>
         :root {
             /* Sötét háttér árnyalatok */
@@ -160,7 +160,7 @@
             font-weight: bold;
             transition: 0.2s;
         }
-            .menu-btn.ppda { background: var(--secondary); color: black; }
+            .menu-btn.poss { background: var(--secondary); color: black; }
             .menu-btn.custom { background: var(--text); color: black; }
             .menu-btn.report { background: transparent; color: var(--text); border: 2px solid var(--text); margin-top: 25px; }
 
@@ -234,7 +234,7 @@
         .btn-home { background-color: var(--primary); color: white; }
         .btn-away { background-color: var(--secondary); color: black; }
 
-        /* PPDA Birtoklás Dobozok */
+        /* Birtoklás dobozok */
         .grid-possession { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px; }
         .pos-box { padding: 15px; border-radius: 8px; cursor: pointer; opacity: 0.3; border: 3px solid transparent; position: relative; transition: 0.2s; }
             .pos-box h3 { margin: 0 0 5px 0; font-size: 1.1em; }
@@ -297,6 +297,7 @@
             #mlsz-status.busy { color: #aaa; }
         #session-status { font-size: 0.82em; color: #aaa; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
         #report-error { display: none; background-color: #3a1212; color: #ffb4b4; padding: 15px; border-radius: 8px; border: 1px solid #7a2a2a; margin-top: 20px; font-weight: bold; white-space: pre-wrap; word-wrap: break-word; }
+        .stats-note { font-size: 0.72em; color: #777; margin-top: 8px; font-style: italic; text-align: left; }
         #report-warn { display: none; color: var(--secondary); font-size: 0.85em; margin-top: 10px; }
 
         /* ===================== POST-MATCH REPORT – NYOMTATHATÓ OLDALAK ===================== */
@@ -321,12 +322,14 @@
             #pdf-wrapper .bar-wrapper { width: 70%; display: flex; height: 25px; background-color: #e0e0e0; border-radius: 12px; overflow: hidden; position: relative; }
             #pdf-wrapper .bar-home { background-color: #1E88E5; height: 100%; display: flex; justify-content: flex-end; align-items: center; }
             #pdf-wrapper .bar-away { background-color: #E53935; height: 100%; }
-            #pdf-wrapper .ppda-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 20px; margin-top: 50px; background: #f9f9f9; padding: 25px; border-radius: 12px; border: 1px solid #ddd; }
-            #pdf-wrapper .ppda-box { text-align: center; }
-            #pdf-wrapper .ppda-title { font-size: 1.1em; color: #666; text-transform: uppercase; margin-bottom: 5px; font-weight: bold; }
-            #pdf-wrapper .ppda-val { font-size: 2.5em; font-weight: bold; }
-            #pdf-wrapper .ppda-val.home { color: #1E88E5; }
-            #pdf-wrapper .ppda-val.away { color: #E53935; }
+            #pdf-wrapper .poss-metrics { margin-top: 35px; background: #f9f9f9; padding: 10px 25px; border-radius: 12px; border: 1px solid #ddd; }
+            #pdf-wrapper .pm-row { display: grid; grid-template-columns: 1fr 2.4fr 1fr; align-items: center; padding: 10px 0; border-bottom: 1px solid #e6e6e6; }
+            #pdf-wrapper .pm-row:last-child { border-bottom: none; }
+            #pdf-wrapper .pm-val { font-size: 1.9em; font-weight: bold; text-align: center; }
+            #pdf-wrapper .pm-val.home { color: #1E88E5; }
+            #pdf-wrapper .pm-val.away { color: #E53935; }
+            #pdf-wrapper .pm-label { text-align: center; font-size: 0.95em; font-weight: bold; text-transform: uppercase; color: #666; }
+            #pdf-wrapper .pm-note { font-size: 0.72em; font-weight: normal; text-transform: none; font-style: italic; color: #888; margin-top: 4px; }
             #pdf-wrapper .chart-container { width: 100%; height: 500px; margin-top: 40px; background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #ddd; box-sizing: border-box; }
             #pdf-wrapper .chart-title { text-align: center; font-size: 1.5em; font-weight: bold; margin-bottom: 10px; color: #121212; text-transform: uppercase; }
             #pdf-wrapper .chart-subtitle { text-align: center; font-size: 1em; color: #666; margin-bottom: 20px; }
@@ -338,7 +341,7 @@
             #pdf-wrapper { display: block !important; box-shadow: none; max-width: 100%; margin: 0; padding: 0; }
             #pdf-wrapper .pdf-page { page-break-after: always; padding: 0 !important; height: auto !important; min-height: auto !important; }
             #pdf-wrapper .pdf-page:last-child { page-break-after: auto !important; }
-            #pdf-wrapper .stat-row, #pdf-wrapper .chart-container, #pdf-wrapper .ppda-container, #pdf-wrapper .match-info-bar, #pdf-wrapper .report-header { page-break-inside: avoid; }
+            #pdf-wrapper .stat-row, #pdf-wrapper .chart-container, #pdf-wrapper .poss-metrics, #pdf-wrapper .match-info-bar, #pdf-wrapper .report-header { page-break-inside: avoid; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
     </style>
@@ -362,7 +365,7 @@
     <div id="view-menu" class="view-container">
         <h2 data-i18n="menu.title">Modul kiválasztása</h2>
         <button class="menu-btn" onclick="initModule('fieldtilt')" data-i18n="menu.ft">⚽ Alap statisztika (Field Tilt)</button>
-        <button class="menu-btn ppda" onclick="initModule('ppda')" data-i18n="menu.ppda">📊 Labdabirtoklás (PPDA)</button>
+        <button class="menu-btn poss" onclick="initModule('possession')" data-i18n="menu.possession">📊 Labdabirtoklás &amp; passzok</button>
         <button class="menu-btn custom" onclick="showCustomConfig()" data-i18n="menu.custom">⚙️ Egyedi Kódoló Panel</button>
         <button class="menu-btn report" onclick="openReport()" data-i18n="menu.report">📄 Post-match report generálása</button>
     </div>
@@ -473,22 +476,22 @@
         <div id="container-fieldtilt" class="grid-2 hidden"></div>
         <div id="container-custom" class="grid-2 hidden"></div>
 
-        <div id="container-ppda" class="hidden">
+        <div id="container-possession" class="hidden">
             <div class="grid-possession">
                 <div class="pos-box" id="box-home" onclick="setPossession('hazai')"><span class="hotkey-hint">1</span><h3 data-i18n="team.home">Hazai</h3><div id="time-home">00:00</div></div>
-                <div class="pos-box" id="box-out" onclick="setPossession('kint')"><span class="hotkey-hint">2</span><h3 data-i18n="ppda.out">Játékon Kívül</h3><div id="time-out">00:00</div></div>
+                <div class="pos-box" id="box-out" onclick="setPossession('kint')"><span class="hotkey-hint">2</span><h3 data-i18n="poss.out">Játékon Kívül</h3><div id="time-out">00:00</div></div>
                 <div class="pos-box" id="box-away" onclick="setPossession('vendeg')"><span class="hotkey-hint">3</span><h3 data-i18n="team.away">Vendég</h3><div id="time-away">00:00</div></div>
             </div>
-            <div class="grid-2" id="ppda-pass-grid">
-                <div class="pass-col" id="ppda-col-home">
-                    <button class="action-btn" style="background: var(--primary); color: var(--text);" onclick="addPass('hazai')"><span data-i18n="ppda.pass">Sikeres Passz</span> <span class="hotkey-hint">Q</span></button>
-                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('hazai')"><span data-i18n="ppda.seqEnd">Szekvencia Vége</span> <span class="hotkey-hint">A</span></button>
-                    <div style="font-size:0.9em;"><span data-i18n="ppda.curSeq">Jelenlegi szekvencia:</span> <strong id="seq-home" style="color:var(--warning)">0</strong></div>
+            <div class="grid-2" id="poss-pass-grid">
+                <div class="pass-col" id="poss-col-home">
+                    <button class="action-btn" style="background: var(--primary); color: var(--text);" onclick="addPass('hazai')"><span data-i18n="poss.pass">Sikeres Passz</span> <span class="hotkey-hint">Q</span></button>
+                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('hazai')"><span data-i18n="poss.seqEnd">Szekvencia Vége</span> <span class="hotkey-hint">A</span></button>
+                    <div style="font-size:0.9em;"><span data-i18n="poss.curSeq">Jelenlegi szekvencia:</span> <strong id="seq-home" style="color:var(--warning)">0</strong></div>
                 </div>
-                <div class="pass-col" id="ppda-col-away">
-                    <button class="action-btn" style="background: var(--secondary);" onclick="addPass('vendeg')"><span data-i18n="ppda.pass">Sikeres Passz</span> <span class="hotkey-hint">E</span></button>
-                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('vendeg')"><span data-i18n="ppda.seqEnd">Szekvencia Vége</span> <span class="hotkey-hint">D</span></button>
-                    <div style="font-size:0.9em;"><span data-i18n="ppda.curSeq">Jelenlegi szekvencia:</span> <strong id="seq-away" style="color:var(--warning)">0</strong></div>
+                <div class="pass-col" id="poss-col-away">
+                    <button class="action-btn" style="background: var(--secondary);" onclick="addPass('vendeg')"><span data-i18n="poss.pass">Sikeres Passz</span> <span class="hotkey-hint">E</span></button>
+                    <button class="action-btn" style="background: var(--gray); color: var(--text);" onclick="endSequence('vendeg')"><span data-i18n="poss.seqEnd">Szekvencia Vége</span> <span class="hotkey-hint">D</span></button>
+                    <div style="font-size:0.9em;"><span data-i18n="poss.curSeq">Jelenlegi szekvencia:</span> <strong id="seq-away" style="color:var(--warning)">0</strong></div>
                 </div>
             </div>
         </div>
@@ -535,14 +538,14 @@
 
         <h3 class="section-title" data-i18n="rep.s2">2. Statisztikai adatok</h3>
         <div id="session-status"></div>
-        <p class="hint" data-i18n="rep.hint">Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és PPDA modul). Feltöltött CSV esetén a fájl az elsődleges.</p>
+        <p class="hint" data-i18n="rep.hint">Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és Birtoklás modul). Feltöltött CSV esetén a fájl az elsődleges.</p>
         <div class="r-grid">
             <div class="input-group">
                 <label data-i18n="rep.csvFt">Alap Statisztika CSV (lövések, tám. passzok):</label>
                 <input type="file" id="csvFile" accept=".csv">
             </div>
             <div class="input-group">
-                <label data-i18n="rep.csvPp">Birtoklás és PPDA CSV (labdabirtoklás, passzok):</label>
+                <label data-i18n="rep.csvPp">Birtoklás CSV (labdabirtoklás, passzok):</label>
                 <input type="file" id="csvPossession" accept=".csv">
             </div>
         </div>
@@ -609,22 +612,26 @@
             <div class="stat-section-title"><span data-i18n="pdf.statTitle">Mérkőzés Statisztika</span> <br> <span style="font-size: 0.6em; color: #888;" data-i18n="pdf.statSub">Összesen (I. Félidő)</span></div>
             <div id="bar-stats-container"></div>
 
-            <div class="ppda-container" id="ppdaBlock">
-                <div class="ppda-box">
-                    <div class="ppda-title" data-i18n="pdf.homePPDA">Hazai PPDA</div>
-                    <div class="ppda-val home" id="renderHomePPDA">-</div>
+            <div class="poss-metrics" id="possBlock">
+                <div class="pm-row">
+                    <div class="pm-val home" id="pmHomeOpp">-</div>
+                    <div class="pm-label"><span data-i18n="pm.opp">Ellenfél passzai labdaszerzésenként</span><div class="pm-note" data-i18n="pm.oppNote"></div></div>
+                    <div class="pm-val away" id="pmAwayOpp">-</div>
                 </div>
-                <div class="ppda-box">
-                    <div class="ppda-title" data-i18n="pdf.awayPPDA">Vendég PPDA</div>
-                    <div class="ppda-val away" id="renderAwayPPDA">-</div>
+                <div class="pm-row">
+                    <div class="pm-val home" id="pmHomePassPoss">-</div>
+                    <div class="pm-label" data-i18n="pm.passPoss">Labdabirtoklások sikeres passzal (%)</div>
+                    <div class="pm-val away" id="pmAwayPassPoss">-</div>
                 </div>
-                <div class="ppda-box">
-                    <div class="ppda-title" data-i18n="pdf.homeMaxSeq">Hazai Leg. Passz Szekvencia</div>
-                    <div class="ppda-val home" id="renderHomeMaxSeq">-</div>
+                <div class="pm-row">
+                    <div class="pm-val home" id="pmHomeAvg">-</div>
+                    <div class="pm-label" data-i18n="pm.avgSeq">Átlagos passzszám szekvenciánként</div>
+                    <div class="pm-val away" id="pmAwayAvg">-</div>
                 </div>
-                <div class="ppda-box">
-                    <div class="ppda-title" data-i18n="pdf.awayMaxSeq">Vendég Leg. Passz Szekvencia</div>
-                    <div class="ppda-val away" id="renderAwayMaxSeq">-</div>
+                <div class="pm-row">
+                    <div class="pm-val home" id="renderHomeMaxSeq">-</div>
+                    <div class="pm-label" data-i18n="pm.maxSeq">Leghosszabb passzszekvencia</div>
+                    <div class="pm-val away" id="renderAwayMaxSeq">-</div>
                 </div>
             </div>
         </div>
@@ -651,7 +658,7 @@
             hu: {
                 'menu.title': 'Modul kiválasztása',
                 'menu.ft': '⚽ Alap statisztika (Field Tilt)',
-                'menu.ppda': '📊 Labdabirtoklás (PPDA)',
+                'menu.possession': '📊 Labdabirtoklás & passzok',
                 'menu.custom': '⚙️ Egyedi Kódoló Panel',
                 'menu.report': '📄 Post-match report generálása',
                 'cfg.title': 'Egyedi Címkék Beállítása',
@@ -695,22 +702,23 @@
                 'tr.liveRunning': 'ÉLŐ - FUT...',
                 'tr.h2': 'MÁSODIK FÉLIDŐ START (45:00)',
                 'tr.end': 'MECCS VÉGE',
-                'ppda.out': 'Játékon Kívül',
-                'ppda.pass': 'Sikeres Passz',
-                'ppda.seqEnd': 'Szekvencia Vége',
-                'ppda.curSeq': 'Jelenlegi szekvencia:',
+                'poss.out': 'Játékon Kívül',
+                'poss.pass': 'Sikeres Passz',
+                'poss.seqEnd': 'Szekvencia Vége',
+                'poss.curSeq': 'Jelenlegi szekvencia:',
                 'log.title': 'Legutóbbi események',
                 'log.undo': '↩ VISSZAVONÁS (Z)',
                 'log.jump': 'Ugrás erre a pontra a videóban',
                 'stats.title': '📊 Mérkőzés Eredmények',
                 'stats.poss': 'Birtoklás:',
                 'stats.passes': 'Passz:',
-                'stats.avgSeq': 'Átlag szekv.:',
+                'stats.avgSeq': 'Átlag passz / szekvencia:',
                 'stats.maxSeq': 'Max szekv.:',
-                'stats.ppda': 'PPDA:',
+                'stats.oppPerRegain': 'Ellenfél passz / labdaszerzés:',
+                'stats.passPoss': 'Birtoklás sikeres passzal:',
                 'tr.export': '💾 ADATOK EXPORTÁLÁSA (CSV)',
                 'mod.fieldtilt': 'MECCS ESEMÉNYEK',
-                'mod.ppda': 'PPDA & BIRTOKLÁS',
+                'mod.possession': 'BIRTOKLÁS & PASSZOK',
                 'mod.custom': 'EGYEDI',
                 'clock.match': 'Meccsidő',
                 'clock.h1': '1. félidő',
@@ -766,9 +774,9 @@
                 'rep.paste3': 'Kattints az alábbi mezőbe és nyomd meg a <b>Ctrl+V</b>-t – a mezők automatikusan kitöltődnek.',
                 'rep.pastePh': 'Ide illeszd be az MLSZ oldal tartalmát (Ctrl+V)…',
                 'rep.s2': '2. Statisztikai adatok',
-                'rep.hint': 'Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és PPDA modul). Feltöltött CSV esetén a fájl az elsődleges.',
+                'rep.hint': 'Ha nem töltesz fel fájlt, a program a jelenlegi munkamenet adatait használja (Alap statisztika és Birtoklás modul). Feltöltött CSV esetén a fájl az elsődleges.',
                 'rep.csvFt': 'Alap Statisztika CSV (lövések, tám. passzok):',
-                'rep.csvPp': 'Birtoklás és PPDA CSV (labdabirtoklás, passzok):',
+                'rep.csvPp': 'Birtoklás CSV (labdabirtoklás, passzok):',
                 'rep.s3': '3. Mérkőzés alapadatai',
                 'rep.champ': 'Bajnokság / Forduló:',
                 'rep.champPh': 'Pl: NB II. – 12. forduló',
@@ -795,22 +803,23 @@
                 'rep.defHome': 'HAZAI FC',
                 'rep.defAway': 'VENDÉG FC',
                 'rep.loadSaved': 'Van elmentett kódolási munkamenet. Betöltsem, hogy a report abból készüljön?',
-                'rep.session': 'Jelenlegi munkamenet: Alap statisztika – {ft} esemény · PPDA – {pp} esemény',
+                'rep.session': 'Jelenlegi munkamenet: Alap statisztika – {ft} esemény · Birtoklás – {pp} esemény',
                 'rep.errPrefix': '🚨 HIBA:',
-                'rep.readFail': 'Nem sikerült beolvasni a fájlt: {n}',
+                'rep.readFail': 'Nem sikerült beolvasni a fájlt: {n}\nValószínű ok: a fájl meg van nyitva egy másik programban (pl. Excel), vagy a kiválasztás óta módosult / áthelyezték. Zárd be a fájlt, majd válaszd ki újra.',
                 'rep.chartFail': 'A grafikonrajzoló (Chart.js) nem töltődött be – nincs internetkapcsolat?',
                 'rep.chartSkipped': ' A grafikon kimarad a jelentésből.',
                 'rep.noFtEvents': 'Az Alap statisztika CSV-ben nem találtam eseményt.',
-                'rep.noData': 'Nincs statisztikai adat. Tölts fel CSV-t, vagy kódold le a meccset az Alap statisztika / PPDA modulban.',
-                'rep.ppdaSideWarn': 'Figyelem: a PPDA CSV egyes soraiban nem ismerhető fel a csapat. Írd be a csapatneveket pontosan úgy, ahogy exportáláskor megadtad, vagy exportáld újra a fájlt ezzel a verzióval.',
+                'rep.noData': 'Nincs statisztikai adat. Tölts fel CSV-t, vagy kódold le a meccset az Alap statisztika / Birtoklás modulban.',
+                'rep.possSideWarn': 'Figyelem: a Birtoklás CSV egyes soraiban nem ismerhető fel a csapat. Írd be a csapatneveket pontosan úgy, ahogy exportáláskor megadtad, vagy exportáld újra a fájlt ezzel a verzióval.',
                 'rep.refPrefix': 'Játékvezető: ',
                 'pdf.ht': 'FÉLIDŐ:',
                 'pdf.statTitle': 'Mérkőzés Statisztika',
                 'pdf.statSub': 'Összesen (I. Félidő)',
-                'pdf.homePPDA': 'Hazai PPDA',
-                'pdf.awayPPDA': 'Vendég PPDA',
-                'pdf.homeMaxSeq': 'Hazai Leg. Passz Szekvencia',
-                'pdf.awayMaxSeq': 'Vendég Leg. Passz Szekvencia',
+                'pm.opp': 'Ellenfél passzai labdaszerzésenként',
+                'pm.oppNote': 'Nem PPDA. A program nem rögzít pályapozíciót és védekező akciókat, ezért az ellenfél összes passzát számolja az ellenféltől visszaszerzett labdánként.',
+                'pm.passPoss': 'Labdabirtoklások sikeres passzal (%)',
+                'pm.avgSeq': 'Átlagos passzszám szekvenciánként',
+                'pm.maxSeq': 'Leghosszabb passzszekvencia',
                 'pdf.chartTitle': 'Területi Dominancia (Field Tilt)',
                 'pdf.chartSub': '10 perces mozgó átlag. Pozitív tartomány = Hazai fölény, Negatív tartomány = Vendég fölény.',
                 'pdf.shots': 'Kapura lövés',
@@ -846,7 +855,7 @@
             en: {
                 'menu.title': 'Select module',
                 'menu.ft': '⚽ Basic stats (Field Tilt)',
-                'menu.ppda': '📊 Possession (PPDA)',
+                'menu.possession': '📊 Possession & passes',
                 'menu.custom': '⚙️ Custom Coding Panel',
                 'menu.report': '📄 Generate post-match report',
                 'cfg.title': 'Custom Tag Setup',
@@ -890,22 +899,23 @@
                 'tr.liveRunning': 'LIVE - RUNNING...',
                 'tr.h2': 'START 2ND HALF (45:00)',
                 'tr.end': 'END MATCH',
-                'ppda.out': 'Out of Play',
-                'ppda.pass': 'Successful Pass',
-                'ppda.seqEnd': 'End Sequence',
-                'ppda.curSeq': 'Current sequence:',
+                'poss.out': 'Out of Play',
+                'poss.pass': 'Successful Pass',
+                'poss.seqEnd': 'End Sequence',
+                'poss.curSeq': 'Current sequence:',
                 'log.title': 'Recent events',
                 'log.undo': '↩ UNDO (Z)',
                 'log.jump': 'Jump to this point in the video',
                 'stats.title': '📊 Match Results',
                 'stats.poss': 'Possession:',
                 'stats.passes': 'Passes:',
-                'stats.avgSeq': 'Avg. seq.:',
+                'stats.avgSeq': 'Avg. passes / sequence:',
                 'stats.maxSeq': 'Max seq.:',
-                'stats.ppda': 'PPDA:',
+                'stats.oppPerRegain': 'Opp. passes per regain:',
+                'stats.passPoss': 'Possessions with a pass:',
                 'tr.export': '💾 EXPORT DATA (CSV)',
                 'mod.fieldtilt': 'MATCH EVENTS',
-                'mod.ppda': 'PPDA & POSSESSION',
+                'mod.possession': 'POSSESSION & PASSES',
                 'mod.custom': 'CUSTOM',
                 'clock.match': 'Match time',
                 'clock.h1': '1st half',
@@ -961,9 +971,9 @@
                 'rep.paste3': 'Click into the box below and press <b>Ctrl+V</b> – the fields fill in automatically.',
                 'rep.pastePh': 'Paste the MLSZ page content here (Ctrl+V)…',
                 'rep.s2': '2. Statistics data',
-                'rep.hint': 'If you do not upload a file, the current session data is used (Basic stats and PPDA module). An uploaded CSV takes priority.',
+                'rep.hint': 'If you do not upload a file, the current session data is used (Basic stats and Possession module). An uploaded CSV takes priority.',
                 'rep.csvFt': 'Basic stats CSV (shots, final third passes):',
-                'rep.csvPp': 'Possession & PPDA CSV (possession, passes):',
+                'rep.csvPp': 'Possession CSV (possession, passes):',
                 'rep.s3': '3. Match details',
                 'rep.champ': 'Competition / Round:',
                 'rep.champPh': 'E.g. NB II – Round 12',
@@ -990,22 +1000,23 @@
                 'rep.defHome': 'HOME FC',
                 'rep.defAway': 'AWAY FC',
                 'rep.loadSaved': 'There is a saved coding session. Load it so the report is built from it?',
-                'rep.session': 'Current session: Basic stats – {ft} events · PPDA – {pp} events',
+                'rep.session': 'Current session: Basic stats – {ft} events · Possession – {pp} events',
                 'rep.errPrefix': '🚨 ERROR:',
-                'rep.readFail': 'Could not read the file: {n}',
+                'rep.readFail': 'Could not read the file: {n}\nLikely cause: the file is open in another program (e.g. Excel), or it was changed / moved since you selected it. Close the file, then select it again.',
                 'rep.chartFail': 'The chart library (Chart.js) failed to load – no internet connection?',
                 'rep.chartSkipped': ' The chart is left out of the report.',
                 'rep.noFtEvents': 'No events found in the Basic stats CSV.',
-                'rep.noData': 'No statistics data. Upload a CSV, or code the match in the Basic stats / PPDA module.',
-                'rep.ppdaSideWarn': 'Warning: the team cannot be recognised in some rows of the PPDA CSV. Enter the team names exactly as at export, or export the file again with this version.',
+                'rep.noData': 'No statistics data. Upload a CSV, or code the match in the Basic stats / Possession module.',
+                'rep.possSideWarn': 'Warning: the team cannot be recognised in some rows of the Possession CSV. Enter the team names exactly as at export, or export the file again with this version.',
                 'rep.refPrefix': 'Referee: ',
                 'pdf.ht': 'HALF-TIME:',
                 'pdf.statTitle': 'Match Statistics',
                 'pdf.statSub': 'Total (1st half)',
-                'pdf.homePPDA': 'Home PPDA',
-                'pdf.awayPPDA': 'Away PPDA',
-                'pdf.homeMaxSeq': 'Home Longest Pass Sequence',
-                'pdf.awayMaxSeq': 'Away Longest Pass Sequence',
+                'pm.opp': 'Opponent passes per regain',
+                'pm.oppNote': 'Not PPDA. This tool has no pitch locations or defensive-action tags, so it counts all opponent passes per regain from the opponent.',
+                'pm.passPoss': 'Possessions with a completed pass (%)',
+                'pm.avgSeq': 'Average passes per sequence',
+                'pm.maxSeq': 'Longest pass sequence',
                 'pdf.chartTitle': 'Territorial Dominance (Field Tilt)',
                 'pdf.chartSub': '10-minute moving average. Positive = Home dominance, Negative = Away dominance.',
                 'pdf.shots': 'Shots on target',
@@ -1093,7 +1104,7 @@ Amikor megnyitod a programot, a főmenü fogad, ahol kiválaszthatod, hogy milye
 ⚽ Alap statisztika (Field Tilt): A klasszikus meccsesemények rögzítésére szolgál (Kapura lövés, Gól, Szöglet, Támadó harmadba adott passz, Les, Falt).
 
 
-📊 Labdabirtoklás (PPDA): Speciális modul a letámadás hatékonyságának (PPDA) és a tiszta labdabirtoklási időnek a mérésére. Itt a csapatok sikeres passzait és a megszakítás nélküli passz-szekvenciákat tudod számolni.
+📊 Labdabirtoklás & passzok: A labdabirtoklási idő és a passzjáték mérésére szolgáló modul. Itt a csapatok sikeres passzait és a megszakítás nélküli passz-szekvenciákat tudod számolni.
 
 
 ⚙️ Egyedi Kódoló Panel: Ha a fenti kettő nem elég, itt te magad hozhatsz létre saját gombokat (pl. letámadás, labdakihozatal, átmenet).
@@ -1161,8 +1172,8 @@ C) Hibáztál? Semmi gond!
 Ha véletlenül rossz gombot nyomtál meg, csak kattints a ↩ VISSZAVONÁS (Z) gombra (vagy nyomd meg a Z betűt a billentyűzeten). Ez azonnal törli a legutolsó eseményt, valamint utólagos módban visszaállítja az órát (és a videót) a törölt esemény időpontjába. Akár a "Második félidő" elindítását is visszavonhatod vele!
 
 
-4. A PPDA modul használata
-A PPDA (Passes Per Defensive Action) modul picit máshogy működik, mint a többi, mivel itt a labda folyamatos birtoklását figyeljük.
+4. A Birtoklás modul használata
+A Birtoklás modul picit máshogy működik, mint a többi, mivel itt a labda folyamatos birtoklását figyeljük.
 
 
 Birtoklás beállítása (1, 2, 3 gombok): Mindig jelezned kell, kinél van a labda (Hazai, Kint, vagy Vendég). Kattints a dobozokra, vagy használd a számokat a billentyűzeten.
@@ -1176,6 +1187,14 @@ Szekvencia vége (A, D gombok): Ha a csapat elveszti a labdát (vagy kimegy), z�
 
 Tipp: A program okos. Ha a labda "Kint" van, de te megnyomod a Hazai passz (Q) gombot, automatikusan a hazaikhoz adja a birtoklást, nem kell külön átállítanod! Ugyanez igaz a passzokra is: ha birtoklás váltás történik, akkor automatikus lezárja a rendszer a legutóbbi szekvenciát, így a szekvencia vége gombot nem is kell használnod.
 Példa: passzolt hármat a hazai csapat, majd a vendég csapat megszerezte a labdát. Ekkor elég a vendég birtoklásra kattintanod, ezzel a hazai passz szekvencia is lezárul.
+
+
+A modul által számolt mutatók (csapatonként, mindig a rögzített sorokból számolva):
+ - Ellenfél passzai labdaszerzésenként: az ellenfél sikeres passzainak száma osztva a csapat labdaszerzéseinek számával. Labdaszerzés az, amikor a birtoklás közvetlenül az ellenféltől kerül a csapathoz. Ha a labda előtte „Kint” volt (vagy félidő után), az újraindítás, nem labdaszerzés. Minél kisebb az érték, annál kevesebb passzt engedünk az ellenfélnek egy-egy labdaszerzésig.
+ - Labdabirtoklások sikeres passzal (%): a csapat lezárt passz-szekvenciáinak száma osztva a csapathoz kerülő birtoklásváltások számával.
+ - Átlagos passzszám szekvenciánként: a csapat sikeres passzai osztva a lezárt szekvenciák számával.
+ - Leghosszabb passzszekvencia és labdabirtoklási arány (idő alapján).
+Fontos: az „Ellenfél passzai labdaszerzésenként” nem PPDA. A program nem rögzít pályapozíciót és védekező akciókat, ezért az ellenfél összes passzát számolja az ellenféltől visszaszerzett labdánként.
 
 
 5. Projekt Mentése és Betöltése (A munka folytatása)
@@ -1250,8 +1269,8 @@ Minden kitöltött mező utólag szabadon javítható.
 
 
 B) Statisztikai adatok
-Ha nem töltesz fel fájlt, a report a jelenlegi munkamenet adataiból készül (Alap statisztika és PPDA modul) – nem kell exportálni sem.
-Feltölthetsz CSV fájlokat is (Alap statisztika CSV és PPDA CSV). A régi formátumú (Original) CSV-k is működnek.
+Ha nem töltesz fel fájlt, a report a jelenlegi munkamenet adataiból készül (Alap statisztika és Birtoklás modul) – nem kell exportálni sem.
+Feltölthetsz CSV fájlokat is (Alap statisztika CSV és Birtoklás CSV). A régi formátumú CSV-k (pl. a korábbi PPDA_….csv fájlok) is működnek; a mutatókat a program mindig a sorokból számolja, a fájl végi összegzőt nem használja.
 Ha a Végeredmény / Félidei eredmény mező üres, a report a kódolt gólokból számol.
 
 
@@ -1320,7 +1339,7 @@ When you open the program, the main menu greets you, where you can choose what k
 ⚽ Basic stats (Field Tilt): For recording classic match events (Shot on target, Goal, Corner, Final third pass, Offside, Foul).
 
 
-📊 Possession (PPDA): A special module for measuring pressing efficiency (PPDA) and net possession time. Here you count each team's successful passes and uninterrupted pass sequences.
+📊 Possession & passes: A module for measuring possession time and passing. Here you count each team's successful passes and uninterrupted pass sequences.
 
 
 ⚙️ Custom Coding Panel: If the two above are not enough, you can create your own buttons here (e.g. pressing, build-up, transition).
@@ -1388,8 +1407,8 @@ C) Made a mistake? No problem!
 If you pressed the wrong button by accident, just click the ↩ UNDO (Z) button (or press the Z key). This immediately deletes the last event and, in post-match mode, resets the clock (and the video) to the time of the deleted event. You can even undo the start of the second half with it!
 
 
-4. Using the PPDA module
-The PPDA (Passes Per Defensive Action) module works a little differently from the others, because here we follow continuous ball possession.
+4. Using the Possession module
+The Possession module works a little differently from the others, because here we follow continuous ball possession.
 
 
 Setting possession (keys 1, 2, 3): You always need to indicate who has the ball (Home, Out of play or Away). Click the boxes or use the number keys.
@@ -1403,6 +1422,14 @@ End of sequence (keys A, D): If the team loses the ball (or it goes out), close 
 
 Tip: The program is smart. If the ball is "Out of play" but you press the Home pass (Q) button, it automatically gives possession to the home team, no need to switch it separately! The same goes for passes: when possession changes, the system automatically closes the previous sequence, so you don't even need to use the end of sequence button.
 Example: the home team made three passes, then the away team won the ball. It is enough to click away possession, and the home pass sequence is closed as well.
+
+
+Metrics calculated by the module (per team, always computed from the recorded rows):
+ - Opponent passes per regain: the opponent's successful passes divided by the team's regains. A regain is when possession goes directly from the opponent to the team. If the ball was "Out of play" before (or after half-time), it is a restart, not a regain. Lower means the opponent gets fewer passes per regain.
+ - Possessions with a completed pass (%): the team's closed pass sequences divided by the possession changes to the team.
+ - Average passes per sequence: the team's successful passes divided by its closed sequences.
+ - Longest pass sequence and possession share (time based).
+Important: "Opponent passes per regain" is not PPDA. This tool has no pitch locations or defensive-action tags, so it counts all opponent passes per regain from the opponent.
 
 
 5. Saving and loading a project (continuing your work)
@@ -1477,8 +1504,8 @@ Every filled field can be freely corrected afterwards.
 
 
 B) Statistics data
-If you don't upload a file, the report is built from the current session data (Basic stats and PPDA module) – no export needed.
-You can also upload CSV files (Basic stats CSV and PPDA CSV). Older CSV formats work too.
+If you don't upload a file, the report is built from the current session data (Basic stats and Possession module) – no export needed.
+You can also upload CSV files (Basic stats CSV and Possession CSV). Older CSV formats (e.g. earlier PPDA_….csv files) work too; the metrics are always computed from the rows, the summary block at the end of a file is not used.
 If the Final score / Half-time score field is empty, the report calculates it from the coded goals.
 
 
@@ -1612,7 +1639,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
         }
 
 
-        function getDefaultModuleState(isPPDA = false) {
+        function getDefaultModuleState(isPossession = false) {
             return {
                 matchSeconds: 0,
                 isH2: false,
@@ -1626,7 +1653,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                 syncH2: "45:00",
                 videoUrl: "",
                 playbackSpeed: "1",
-                statsPPDA: isPPDA ? { passes: { hazai: 0, vendeg: 0 }, currentSeq: { hazai: 0, vendeg: 0 }, sequences: { hazai: [], vendeg: [] }, transitions: 0 } : null
+                statsPossession: isPossession ? { passes: { hazai: 0, vendeg: 0 }, currentSeq: { hazai: 0, vendeg: 0 }, sequences: { hazai: [], vendeg: [] }, transitions: 0 } : null
             };
         }
 
@@ -1637,13 +1664,28 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             matchMeta: {},
             modules: {
                 fieldtilt: getDefaultModuleState(),
-                ppda: getDefaultModuleState(true),
+                possession: getDefaultModuleState(true),
                 custom: getDefaultModuleState()
             }
         };
 
         let timerInterval = null;
         let wakeLock = null;
+
+        // Régi mentések átalakítása: a korábbi "ppda" modul neve mostantól "possession"
+        function migrateModuleData(md) {
+            if (md && md.statsPPDA && !md.statsPossession) { md.statsPossession = md.statsPPDA; delete md.statsPPDA; }
+            return md;
+        }
+        function migrateState(st) {
+            if (!st || !st.modules) return st;
+            if (st.modules.ppda && !st.modules.possession) { st.modules.possession = st.modules.ppda; }
+            delete st.modules.ppda;
+            if (!st.modules.possession) st.modules.possession = getDefaultModuleState(true);
+            Object.values(st.modules).forEach(migrateModuleData);
+            if (st.module === 'ppda') st.module = 'possession';
+            return st;
+        }
 
         function cur() { return state.module ? state.modules[state.module] : null; }
         function isTrackerVisible() { return !$('view-tracker').classList.contains('hidden'); }
@@ -1712,7 +1754,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             const saved = localStorage.getItem('pro_tracker_state_hu_v2');
 
             if (saved && !window.hasLoadedSave) {
-                const parsed = JSON.parse(saved);
+                const parsed = migrateState(JSON.parse(saved));
                 let hasData = Object.values(parsed.modules).some(m => m.eventsLog.length > 0 || m.matchSeconds > 0);
 
                 if (hasData) {
@@ -1743,12 +1785,12 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             updateSpeed(true);
 
             $('container-fieldtilt').classList.add('hidden');
-            $('container-ppda').classList.add('hidden');
+            $('container-possession').classList.add('hidden');
             $('container-custom').classList.add('hidden');
 
             if (mod === 'fieldtilt') buildEventGrid('container-fieldtilt', defaultFieldTilt);
             if (mod === 'custom') buildEventGrid('container-custom', state.customTags);
-            if (mod === 'ppda') { $('container-ppda').classList.remove('hidden'); updatePPDA_UI(); }
+            if (mod === 'possession') { $('container-possession').classList.remove('hidden'); updatePossessionUI(); }
 
             handleModeChange(true);
             updateStartBtnUI();
@@ -1887,6 +1929,8 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                     const parsed = JSON.parse(event.target.result);
 
                     if (!parsed.moduleName || !parsed.moduleData) throw new Error("Érvénytelen fájl");
+                    if (parsed.moduleName === 'ppda') parsed.moduleName = 'possession';
+                    migrateModuleData(parsed.moduleData);
 
                     if (parsed.moduleName !== state.module) {
                         alert(t('msg.wrongModule', { a: parsed.moduleName.toUpperCase(), b: state.module.toUpperCase() }));
@@ -1923,7 +1967,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                         updateTimerDisplay();
                         renderLog();
                         updateBadges();
-                        if (state.module === 'ppda') updatePPDA_UI();
+                        if (state.module === 'possession') updatePossessionUI();
                         updateStatsUI();
 
                         if (!Object.values(state.modules).some(mod => mod.timerRunning)) {
@@ -1958,8 +2002,8 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
 
             if (!isRestoring && hasData && newMode !== state.mode) {
                 if (prompt(t('msg.modeSwitch', { m: state.module.toUpperCase(), pin: PIN })) === PIN) {
-                    const isPPDA = state.module === 'ppda';
-                    state.modules[state.module] = getDefaultModuleState(isPPDA);
+                    const isPossession = state.module === 'possession';
+                    state.modules[state.module] = getDefaultModuleState(isPossession);
                     delete VP.localByModule[state.module];
 
                     $('sync-h1').value = "00:00";
@@ -1972,7 +2016,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                     updateTimerDisplay();
                     renderLog();
                     updateBadges();
-                    if (state.module === 'ppda') updatePPDA_UI();
+                    if (state.module === 'possession') updatePossessionUI();
                     updateStatsUI();
 
                     if (!Object.values(state.modules).some(mod => mod.timerRunning)) {
@@ -2092,7 +2136,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
 
             if (state.module) {
                 updateTimerDisplay();
-                if (state.module === 'ppda') updatePPDA_UI();
+                if (state.module === 'possession') updatePossessionUI();
                 const m = cur();
                 if (m.matchSeconds % 5 === 0) saveState();
             }
@@ -2124,7 +2168,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             } else {
                 m.matchSeconds = Math.max(0, m.matchSeconds + s);
             }
-            updateTimerDisplay(); if (state.module === 'ppda') updatePPDA_UI(); saveState();
+            updateTimerDisplay(); if (state.module === 'possession') updatePossessionUI(); saveState();
         }
 
         function editTimeManual() {
@@ -2267,9 +2311,9 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             }
             if (state.mode === 'post' && videoDriven()) vpSeek(getFootageSeconds(m));
 
-            if (state.module === 'ppda') {
-                if (ev.action === "Sikeres Passz") { m.statsPPDA.passes[ev.team]--; m.statsPPDA.currentSeq[ev.team]--; }
-                else if (ev.action === "Szekvencia Vége") { m.statsPPDA.currentSeq[ev.team] = m.statsPPDA.sequences[ev.team].pop(); }
+            if (state.module === 'possession') {
+                if (ev.action === "Sikeres Passz") { m.statsPossession.passes[ev.team]--; m.statsPossession.currentSeq[ev.team]--; }
+                else if (ev.action === "Szekvencia Vége") { m.statsPossession.currentSeq[ev.team] = m.statsPossession.sequences[ev.team].pop(); }
                 else if (ev.action === "Birtoklás váltás") {
                     m.possession = m.eventsLog.slice(0, -1).reverse().find(e => e.action === "Birtoklás váltás")?.detail || 'kint';
                 }
@@ -2277,11 +2321,11 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
 
             m.eventsLog.pop();
 
-            renderLog(); updateBadges(); if (state.module === 'ppda') updatePPDA_UI(); updateTimerDisplay(); saveState();
+            renderLog(); updateBadges(); if (state.module === 'possession') updatePossessionUI(); updateTimerDisplay(); saveState();
         }
 
         function updateBadges() {
-            if (state.module === 'ppda') return;
+            if (state.module === 'possession') return;
             const m = cur();
             document.querySelectorAll('.badge').forEach(b => {
                 const team = b.getAttribute('data-team'); const action = b.getAttribute('data-tag');
@@ -2298,18 +2342,22 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
 
             const m = cur();
 
-            if (state.module === 'ppda') {
-                let tl = calcPPDATimeline();
+            if (state.module === 'possession') {
+                let tl = calcPossessionTimeline();
                 const inPlay = tl.hazai + tl.vendeg;
                 const hP = inPlay > 0 ? Math.round((tl.hazai / inPlay) * 100) : 0;
                 const vP = inPlay > 0 ? Math.round((tl.vendeg / inPlay) * 100) : 0;
-                const getPPDA = (opp) => { const oppS = m.statsPPDA.sequences[opp].length; return oppS > 0 ? (m.statsPPDA.passes[opp] / oppS).toFixed(2) : "N/A"; };
-                const getMaxSeq = (team) => m.statsPPDA.sequences[team].length ? Math.max(...m.statsPPDA.sequences[team]) : 0;
-                const getAvgSeq = (team) => {
-                    const seqs = m.statsPPDA.sequences[team];
-                    return seqs.length ? (seqs.reduce((a, b) => a + b, 0) / seqs.length).toFixed(1) : "0.0";
-                };
-                content.innerHTML = `<div class="stats-grid"><div class="stats-col"><h5 style="color: var(--primary);">${t('side.home')}</h5><div class="stats-row"><span>${t('stats.poss')}</span> <strong>${hP}% (${formatTime(tl.hazai)})</strong></div><div class="stats-row"><span>${t('stats.passes')}</span> <strong>${m.statsPPDA.passes.hazai}</strong></div><div class="stats-row"><span>${t('stats.avgSeq')}</span> <strong>${getAvgSeq('hazai')}</strong></div><div class="stats-row"><span>${t('stats.maxSeq')}</span> <strong>${getMaxSeq('hazai')}</strong></div><div class="stats-row"><span>${t('stats.ppda')}</span> <strong>${getPPDA('vendeg')}</strong></div></div><div class="stats-col"><h5 style="color: var(--secondary);">${t('side.away')}</h5><div class="stats-row"><span>${t('stats.poss')}</span> <strong>${vP}% (${formatTime(tl.vendeg)})</strong></div><div class="stats-row"><span>${t('stats.passes')}</span> <strong>${m.statsPPDA.passes.vendeg}</strong></div><div class="stats-row"><span>${t('stats.avgSeq')}</span> <strong>${getAvgSeq('vendeg')}</strong></div><div class="stats-row"><span>${t('stats.maxSeq')}</span> <strong>${getMaxSeq('vendeg')}</strong></div><div class="stats-row"><span>${t('stats.ppda')}</span> <strong>${getPPDA('hazai')}</strong></div></div></div>`;
+                const PM = computePossessionMetrics(eventsFromModule(m));
+                const row = (label, val) => `<div class="stats-row"><span>${label}</span> <strong>${val}</strong></div>`;
+                const col = (side, color, title, pct, secs) => `<div class="stats-col"><h5 style="color: ${color};">${title}</h5>` +
+                    row(t('stats.poss'), `${pct}% (${formatTime(secs)})`) +
+                    row(t('stats.passes'), PM.passes[side]) +
+                    row(t('stats.avgSeq'), PM.avgPassesPerSeq[side]) +
+                    row(t('stats.maxSeq'), PM.maxSeq[side]) +
+                    row(t('stats.oppPerRegain'), PM.oppPassesPerRegain[side]) +
+                    row(t('stats.passPoss'), PM.passPossPct[side]) + '</div>';
+                content.innerHTML = `<div class="stats-grid">${col('H', 'var(--primary)', t('side.home'), hP, tl.hazai)}${col('V', 'var(--secondary)', t('side.away'), vP, tl.vendeg)}</div>` +
+                    `<div class="stats-note">${t('pm.opp')}: ${t('pm.oppNote')}</div>`;
             } else {
                 const tags = state.module === 'fieldtilt' ? defaultFieldTilt : state.customTags;
                 const uniqueNames = [...new Set(tags.map(t => t.name))];
@@ -2327,32 +2375,32 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
         function setPossession(newTeam) {
             const m = cur();
             if (m.possession === newTeam) return;
-            if (m.possession === 'hazai' && m.statsPPDA.currentSeq.hazai > 0) endSequence('hazai');
-            if (m.possession === 'vendeg' && m.statsPPDA.currentSeq.vendeg > 0) endSequence('vendeg');
-            if ((m.possession === 'hazai' && newTeam === 'vendeg') || (m.possession === 'vendeg' && newTeam === 'hazai')) m.statsPPDA.transitions++;
-            m.possession = newTeam; logEvent(newTeam, "Birtoklás váltás", newTeam); updatePPDA_UI(); saveState();
+            if (m.possession === 'hazai' && m.statsPossession.currentSeq.hazai > 0) endSequence('hazai');
+            if (m.possession === 'vendeg' && m.statsPossession.currentSeq.vendeg > 0) endSequence('vendeg');
+            if ((m.possession === 'hazai' && newTeam === 'vendeg') || (m.possession === 'vendeg' && newTeam === 'hazai')) m.statsPossession.transitions++;
+            m.possession = newTeam; logEvent(newTeam, "Birtoklás váltás", newTeam); updatePossessionUI(); saveState();
         }
 
         function addPass(team) {
             const m = cur();
             if (!m.timerRunning) return;
             if (m.possession !== team) setPossession(team);
-            m.statsPPDA.currentSeq[team]++; m.statsPPDA.passes[team]++;
-            logEvent(team, "Sikeres Passz"); updatePPDA_UI(); saveState();
+            m.statsPossession.currentSeq[team]++; m.statsPossession.passes[team]++;
+            logEvent(team, "Sikeres Passz"); updatePossessionUI(); saveState();
         }
 
         function endSequence(team) {
             const m = cur();
-            let cSeq = m.statsPPDA.currentSeq[team];
+            let cSeq = m.statsPossession.currentSeq[team];
             if (cSeq > 0) {
-                m.statsPPDA.sequences[team].push(cSeq);
+                m.statsPossession.sequences[team].push(cSeq);
                 logEvent(team, "Szekvencia Vége", `${cSeq} passz`);
-                m.statsPPDA.currentSeq[team] = 0;
+                m.statsPossession.currentSeq[team] = 0;
             }
-            updatePPDA_UI(); saveState();
+            updatePossessionUI(); saveState();
         }
 
-        function calcPPDATimeline() {
+        function calcPossessionTimeline() {
             const m = cur();
             let res = { hazai: 0, vendeg: 0, kint: 0 };
             if (m.eventsLog.length === 0) return res;
@@ -2369,14 +2417,14 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             return res;
         }
 
-        function updatePPDA_UI() {
+        function updatePossessionUI() {
             const m = cur();
-            $('seq-home').innerText = m.statsPPDA.currentSeq.hazai;
-            $('seq-away').innerText = m.statsPPDA.currentSeq.vendeg;
+            $('seq-home').innerText = m.statsPossession.currentSeq.hazai;
+            $('seq-away').innerText = m.statsPossession.currentSeq.vendeg;
             document.querySelectorAll('.pos-box').forEach(b => b.classList.remove('active-possession'));
             let boxId = m.possession === 'hazai' ? 'box-home' : (m.possession === 'vendeg' ? 'box-away' : 'box-out');
             $(boxId).classList.add('active-possession');
-            let tl = calcPPDATimeline();
+            let tl = calcPossessionTimeline();
             $('time-home').innerText = formatTime(tl.hazai);
             $('time-away').innerText = formatTime(tl.vendeg);
             $('time-out').innerText = formatTime(tl.kint);
@@ -2388,8 +2436,8 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
         function fullReset(skipPrompt = false) {
             if (!skipPrompt && prompt(t('msg.reset', { m: state.module.toUpperCase(), pin: PIN })) !== PIN) return;
 
-            const isPPDA = state.module === 'ppda';
-            state.modules[state.module] = getDefaultModuleState(isPPDA);
+            const isPossession = state.module === 'possession';
+            state.modules[state.module] = getDefaultModuleState(isPossession);
             delete VP.localByModule[state.module];
             closeVideoPopup(false);
             vpClear();
@@ -2403,7 +2451,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             $('btn-h2').classList.remove('hidden');
             updateStartBtnUI();
             updateTimerDisplay(); renderLog(); updateBadges();
-            if (state.module === 'ppda') updatePPDA_UI();
+            if (state.module === 'possession') updatePossessionUI();
             updateStatsUI(); saveState();
 
             if (!Object.values(state.modules).some(mod => mod.timerRunning) && timerInterval) {
@@ -2468,7 +2516,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
 
             let modulePrefix = "CUSTOM";
             if (state.module === 'fieldtilt') modulePrefix = "FT";
-            if (state.module === 'ppda') modulePrefix = "PPDA";
+            if (state.module === 'possession') modulePrefix = "POSS";
 
             const fileName = `${modulePrefix}_${homeTeam}_vs_${awayTeam}_${ageGroup}_${matchDate}_adv.csv`;
             let csv = "﻿";
@@ -2822,7 +2870,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             if (ms !== m.matchSeconds || force) {
                 m.matchSeconds = ms;
                 updateTimerDisplay();
-                if (state.module === 'ppda') updatePPDA_UI();
+                if (state.module === 'possession') updatePossessionUI();
                 if (Date.now() - VP.lastSave > 5000) { saveState(); VP.lastSave = Date.now(); }
             }
         }
@@ -2855,7 +2903,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                 if (e.key === 'ArrowLeft') { e.preventDefault(); seekTime(-5); }
             }
 
-            if (state.module === 'ppda') {
+            if (state.module === 'possession') {
                 if (k === '1') setPossession('hazai'); if (k === '2') setPossession('kint'); if (k === '3') setPossession('vendeg');
                 if (k === 'Q') addPass('hazai'); if (k === 'E') addPass('vendeg');
                 if (k === 'A') endSequence('hazai'); if (k === 'D') endSequence('vendeg');
@@ -2934,7 +2982,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
         const STAGE_PAIRS = {
             fieldtilt: ['col-home-container-fieldtilt', 'col-away-container-fieldtilt'],
             custom: ['col-home-container-custom', 'col-away-container-custom'],
-            ppda: ['ppda-col-home', 'ppda-col-away']
+            possession: ['poss-col-home', 'poss-col-away']
         };
 
         function returnStageChildren() {
@@ -2998,7 +3046,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             try {
                 const saved = localStorage.getItem('pro_tracker_state_hu_v2');
                 if (!saved) return;
-                const parsed = JSON.parse(saved);
+                const parsed = migrateState(JSON.parse(saved));
                 const hasData = Object.values(parsed.modules || {}).some(m => (m.eventsLog || []).length > 0);
                 if (hasData && confirm(t('rep.loadSaved'))) {
                     Object.assign(state, parsed);
@@ -3024,7 +3072,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
 
         function updateSessionStatus() {
             const ft = state.modules.fieldtilt.eventsLog.length;
-            const pp = state.modules.ppda.eventsLog.length;
+            const pp = state.modules.possession.eventsLog.length;
             $('session-status').innerText = t('rep.session', { ft, pp });
         }
 
@@ -3042,12 +3090,33 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             });
         }
 
+        // A kiválasztott fájlokat a kiválasztás pillanatában beolvassuk és megjegyezzük.
+        // Így az előnézet és a PDF készítése nem olvassa újra a lemezről (ami hibát ad,
+        // ha a fájl közben meg van nyitva pl. Excelben, vagy újra lett exportálva).
+        const fileCache = {};
+        async function cacheFile(inputId, asDataUrl) {
+            const f = $(inputId).files[0];
+            delete fileCache[inputId];
+            if (!f) return null;
+            try {
+                const data = await readFileAsync(f, asDataUrl);
+                fileCache[inputId] = { file: f, data };
+                return data;
+            } catch (e) { showError(e.message); return null; }
+        }
+        async function getFileData(inputId, asDataUrl) {
+            const f = $(inputId).files[0];
+            if (!f) return null;
+            const c = fileCache[inputId];
+            if (c && c.file === f) return c.data;
+            const data = await readFileAsync(f, asDataUrl);
+            fileCache[inputId] = { file: f, data };
+            return data;
+        }
+
         async function previewLogo(inputId, imgId) {
-            const input = $(inputId), img = $(imgId);
-            if (input.files && input.files[0]) {
-                img.src = await readFileAsync(input.files[0], true);
-                img.classList.remove('hidden');
-            }
+            const data = await cacheFile(inputId, true);
+            if (data) { $(imgId).src = data; $(imgId).classList.remove('hidden'); }
         }
 
         let chartJsPromise = null;
@@ -3085,60 +3154,75 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             return m ? parseInt(m[1]) * 60 + parseInt(m[2]) : NaN;
         }
 
+        // Kis- és nagybetűtől, ékezettől független összehasonlítás (pl. "Vendég" = "vendeg", "Szekvencia vége" = "Szekvencia Vége")
+        function normKey(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+        // Birtoklási állapot / oldal felismerése: H = hazai, V = vendég, K = játékon kívül
+        function normState(raw) {
+            const k = normKey(raw);
+            if (k === 'hazai' || k === 'home') return 'H';
+            if (k === 'vendeg' || k === 'away') return 'V';
+            if (k === 'kint' || k === 'out of play' || k === 'out') return 'K';
+            return null;
+        }
+
         function sideOf(raw, homeName, awayName) {
-            const s = String(raw || '').trim().toLowerCase();
-            if (!s) return null;
-            if (s === 'hazai' || s === 'home') return 'H';
-            if (s === 'vendég' || s === 'vendeg' || s === 'away') return 'V';
-            if (homeName && s === homeName.trim().toLowerCase()) return 'H';
-            if (awayName && s === awayName.trim().toLowerCase()) return 'V';
+            const st = normState(raw);
+            if (st === 'H' || st === 'V') return st;
+            const k = normKey(raw);
+            if (!k) return null;
+            if (homeName && k === normKey(homeName)) return 'H';
+            if (awayName && k === normKey(awayName)) return 'V';
             return null;
         }
 
         function isHalfMarker(action) {
-            const a = String(action || '').toLowerCase();
-            return a === 'második félidő' || a.includes('játékrész vége') || a.includes('félidő vége');
+            const a = normKey(action);
+            return a === 'masodik felido' || a === 'second half' || a.includes('jatekresz vege') || a.includes('felido vege');
+        }
+
+        // Eseménynevek egységesítése a belső (magyar) azonosítókra – magyar vagy angol, bármilyen kis-nagybetűvel, ékezettel vagy anélkül
+        const ACTION_CANON = (() => {
+            const map = {};
+            Object.entries(ACTION_EN).forEach(([hu, en]) => { map[normKey(hu)] = hu; map[normKey(en)] = hu; });
+            map[normKey('Támadó harmad passz')] = 'Tám. harmad passz';
+            map[normKey('Szabálytalanság')] = 'Falt';
+            return map;
+        })();
+        function canonAction(a) { return ACTION_CANON[normKey(a)] || String(a || '').trim(); }
+        function canonDetail(d) {
+            const v = String(d || '').trim();
+            const m = v.match(/^(\d+)\s*(passz|passes|pass)$/i);
+            return m ? m[1] + ' passz' : v;
+        }
+        function canonTeam(team) {
+            const k = normKey(team);
+            if (k === 'rendszer' || k === 'system') return 'Rendszer';
+            if (normState(team) === 'K') return 'kint';
+            return team;
         }
 
         function eventsFromModule(m) {
             return {
-                events: m.eventsLog.map(e => ({ sec: e.rawSec, h2: !!e.isH2, side: sideOf(e.team), teamRaw: e.team, action: e.action, detail: e.detail || '' })),
-                endSec: m.matchSeconds,
-                summary: null
+                events: m.eventsLog.map(e => ({
+                    sec: e.rawSec, h2: !!e.isH2, side: sideOf(e.team), teamRaw: e.team, action: e.action, detail: e.detail || '',
+                    state: e.action === 'Birtoklás váltás' ? (normState(e.detail) || normState(e.team)) : null
+                })),
+                endSec: m.matchSeconds
             };
         }
 
-        // Angol CSV értékek visszafordítása a belső (magyar) azonosítókra
-        const ACTION_FROM_EN = Object.fromEntries(Object.entries(ACTION_EN).map(([hu, en]) => [en.toLowerCase(), hu]));
-        function normCsvAction(a) { return ACTION_FROM_EN[String(a).trim().toLowerCase()] || a; }
-        function normCsvTeam(team) {
-            const k = String(team).trim().toLowerCase();
-            if (k === 'system') return 'Rendszer';
-            if (k === 'out of play') return 'kint';
-            return team;
-        }
-        function normCsvDetail(d) {
-            const s = String(d || '').trim();
-            const m = s.match(/^(\d+) passes?$/i);
-            if (m) return m[1] + ' passz';
-            const k = s.toLowerCase();
-            if (k === 'home') return 'hazai';
-            if (k === 'away') return 'vendeg';
-            if (k === 'out of play') return 'kint';
-            return s;
-        }
-
+        // CSV -> egységes eseménylista. Minden mutatót a sorokból számolunk; a régi fájlok
+        // végén lévő "--- MECCS VEGI KIMUTATAS ---" összegzőt nem olvassuk.
         function eventsFromCsv(text, homeName, awayName) {
             const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
             const events = [];
-            let summary = null;
             const hdrIdx = lines.findIndex(l => /^"?Modul(e)?"?\s*[,;]/i.test(l.trim()));
 
             if (hdrIdx >= 0) {
-                // Részletes (advanced) formátum
                 // Részletes formátum – angol (új) vagy magyar (korábbi) fejléccel
                 const delim = lines[hdrIdx].trim().replace(/^"?Modul(e)?"?/i, '')[0] || ',';
-                const head = parseCsvLine(lines[hdrIdx], delim).map(h => h.toLowerCase());
+                const head = parseCsvLine(lines[hdrIdx], delim).map(h => normKey(h));
                 const col = (...names) => names.map(n => head.indexOf(n)).find(i => i >= 0) ?? -1;
                 const iT = col('match time', 'meccs ido'), iF = col('half', 'felido'), iC = col('team', 'csapat'),
                     iE = col('event', 'esemeny'), iR = col('detail', 'reszlet'), iO = col('side', 'oldal');
@@ -3147,44 +3231,41 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                     const c = parseCsvLine(lines[i], delim);
                     const sec = mmssToSec(c[iT]);
                     if (isNaN(sec)) continue;
-                    const teamRaw = normCsvTeam(c[iC] || '');
+                    const action = canonAction(c[iE]);
+                    const detail = canonDetail(iR >= 0 ? c[iR] : '');
                     let side = iO >= 0 ? sideOf(c[iO]) : null;
-                    if (!side) side = sideOf(teamRaw, homeName, awayName);
-                    events.push({ sec, h2: String(c[iF] || '').toUpperCase() === 'H2', side, teamRaw, action: normCsvAction(c[iE] || ''), detail: normCsvDetail(iR >= 0 ? (c[iR] || '') : '') });
+                    if (!side) side = sideOf(c[iC], homeName, awayName);
+                    let st = null;
+                    if (action === 'Birtoklás váltás') {
+                        st = normState(detail) || (iO >= 0 ? normState(c[iO]) : null) || normState(c[iC]) || sideOf(c[iC], homeName, awayName);
+                    }
+                    events.push({ sec, h2: normKey(c[iF]) === 'h2', side, teamRaw: canonTeam(c[iC] || ''), action, detail, state: st });
                 }
             } else {
-                // Régi (Original) formátum – visszafelé kompatibilitás
+                // Régi formátum: Ido, Csapat, Akcio/Esemeny, Reszlet (a birtoklásváltás új állapota a Csapat oszlopban)
                 const delim = lines[0].indexOf(';') > -1 ? ';' : ',';
-                let inSummary = false, h2 = false;
+                let h2 = false;
                 for (let i = 1; i < lines.length; i++) {
                     const line = lines[i].trim();
                     if (!line) continue;
-                    if (line.includes('--- MECCS VEGI KIMUTATAS ---')) { inSummary = true; summary = {}; continue; }
+                    if (line.includes('--- MECCS VEGI KIMUTATAS ---')) break;
                     const c = parseCsvLine(line, line.indexOf(';') > -1 ? ';' : delim);
-                    if (inSummary) {
-                        if (c.length >= 7) {
-                            const s = sideOf(c[0]);
-                            if (s) summary[s] = { poss: parseInt(String(c[1]).replace('%', '')) || 0, maxSeq: c[4] || '-', ppda: c[6] || '-' };
-                        }
-                        continue;
-                    }
                     if (c.length < 3) continue;
                     const sec = mmssToSec(c[0]);
                     if (isNaN(sec)) continue;
                     if (isHalfMarker(c[2])) h2 = true;
-                    events.push({ sec, h2, side: sideOf(c[1], homeName, awayName), teamRaw: c[1], action: c[2], detail: c[3] || '' });
+                    const action = canonAction(c[2]);
+                    const st = action === 'Birtoklás váltás' ? (normState(c[1]) || normState(c[3])) : null;
+                    events.push({ sec, h2, side: sideOf(c[1], homeName, awayName), teamRaw: canonTeam(c[1]), action, detail: canonDetail(c[3] || ''), state: st });
                 }
             }
-            return { events, endSec: null, summary };
+            return { events, endSec: null };
         }
 
+        // Kinél volt a labda az esemény után (birtoklási idő számításához)
         function possOf(e) {
-            const t = String(e.teamRaw || '').toLowerCase();
-            if (t === 'rendszer' || t === 'kint') return 'K';
-            if (e.action === 'Birtoklás váltás') {
-                const d = String(e.detail || '').toLowerCase();
-                return d === 'hazai' ? 'H' : ((d === 'vendeg' || d === 'vendég') ? 'V' : 'K');
-            }
+            if (e.action === 'Birtoklás váltás') return e.state || 'K';
+            if (normKey(e.teamRaw) === 'rendszer' || normState(e.teamRaw) === 'K') return 'K';
             return e.side || 'K';
         }
 
@@ -3198,9 +3279,7 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                 if (min > S.maxMinute) S.maxMinute = min;
                 if (isHalfMarker(e.action)) { if (S.htMinute === null) S.htMinute = min; return; }
                 if (!e.side) return;
-                let a = e.action;
-                if (a === 'Támadó harmad passz') a = 'Tám. harmad passz';
-                if (a === 'Szabálytalanság') a = 'Falt';
+                const a = canonAction(e.action);
                 inc(S.counts, e.side, a);
                 if (!e.h2) inc(S.countsHT, e.side, a);
                 if (a === 'Gól') S.goals.push({ minute: min, side: e.side });
@@ -3214,12 +3293,37 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             return S;
         }
 
-        function computePPDA(src) {
-            const P = { passes: { H: 0, V: 0 }, passesHT: { H: 0, V: 0 }, seqs: { H: [], V: [] }, poss: { H: 0, V: 0, K: 0 } };
+        // Birtoklási mutatók csapatonként (X csapat, O ellenfél), mindig a sorokból számolva:
+        //  1) Ellenfél passzai labdaszerzésenként = O "Sikeres Passz" sorai / X labdaszerzései
+        //     Labdaszerzés: "Birtoklás váltás" X-re, ha az előző birtoklási állapot O volt.
+        //     "Kint" utáni (vagy félidő utáni) váltás újraindítás, nem labdaszerzés.
+        //  2) Labdabirtoklások sikeres passzal (%) = X "Szekvencia Vége" sorai / X-re történő "Birtoklás váltás" sorok × 100
+        //  3) Átlagos passzszám szekvenciánként = X "Sikeres Passz" sorai / X "Szekvencia Vége" sorai
+        function computePossessionMetrics(src) {
+            const P = {
+                passes: { H: 0, V: 0 }, passesHT: { H: 0, V: 0 }, seqEnds: { H: 0, V: 0 }, seqs: { H: [], V: [] },
+                changesTo: { H: 0, V: 0 }, regains: { H: 0, V: 0 }, poss: { H: 0, V: 0, K: 0 }
+            };
             const ev = [...src.events].sort(sortEv);
+            let prev = null;
             ev.forEach(e => {
-                if (e.action === 'Sikeres Passz' && e.side) { P.passes[e.side]++; if (!e.h2) P.passesHT[e.side]++; }
-                if (e.action === 'Szekvencia Vége' && e.side) { const n = parseInt(e.detail); if (!isNaN(n)) P.seqs[e.side].push(n); }
+                if (isHalfMarker(e.action)) { prev = 'K'; return; } // a félidei kezdőrúgás újraindítás
+                if (e.action === 'Birtoklás váltás') {
+                    const st = e.state;
+                    if (st === 'H' || st === 'V') {
+                        P.changesTo[st]++;
+                        if (prev === (st === 'H' ? 'V' : 'H')) P.regains[st]++;
+                    }
+                    if (st) prev = st;
+                    return;
+                }
+                if (!e.side) return;
+                if (e.action === 'Sikeres Passz') { P.passes[e.side]++; if (!e.h2) P.passesHT[e.side]++; }
+                if (e.action === 'Szekvencia Vége') {
+                    P.seqEnds[e.side]++;
+                    const n = parseInt(e.detail);
+                    if (!isNaN(n)) P.seqs[e.side].push(n);
+                }
             });
             for (let i = 0; i < ev.length - 1; i++) {
                 if (ev[i].h2 === ev[i + 1].h2) { const d = ev[i + 1].sec - ev[i].sec; if (d > 0) P.poss[possOf(ev[i])] += d; }
@@ -3229,15 +3333,14 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             }
             const inPlay = P.poss.H + P.poss.V;
             P.possPct = { H: inPlay > 0 ? Math.round(P.poss.H / inPlay * 100) : 0, V: inPlay > 0 ? Math.round(P.poss.V / inPlay * 100) : 0 };
-            const ppda = (opp) => P.seqs[opp].length ? (P.passes[opp] / P.seqs[opp].length).toFixed(2) : '-';
-            P.ppda = { H: ppda('V'), V: ppda('H') }; // a tracker logikája szerint: a csapat PPDA-ja az ellenfél passz/szekvencia aránya
+            const ratio = (num, den, dec) => den > 0 ? (num / den).toFixed(dec) : '-';
+            P.oppPassesPerRegain = { H: ratio(P.passes.V, P.regains.H, 2), V: ratio(P.passes.H, P.regains.V, 2) };
+            P.passPossPct = {
+                H: P.changesTo.H > 0 ? Math.round(P.seqEnds.H / P.changesTo.H * 100) + '%' : '-',
+                V: P.changesTo.V > 0 ? Math.round(P.seqEnds.V / P.changesTo.V * 100) + '%' : '-'
+            };
+            P.avgPassesPerSeq = { H: ratio(P.passes.H, P.seqEnds.H, 1), V: ratio(P.passes.V, P.seqEnds.V, 1) };
             P.maxSeq = { H: P.seqs.H.length ? Math.max(...P.seqs.H) : '-', V: P.seqs.V.length ? Math.max(...P.seqs.V) : '-' };
-            // Régi formátumú CSV összegzője elsőbbséget kap
-            if (src.summary) {
-                ['H', 'V'].forEach(s => {
-                    if (src.summary[s]) { P.possPct[s] = src.summary[s].poss; P.ppda[s] = src.summary[s].ppda; P.maxSeq[s] = src.summary[s].maxSeq; }
-                });
-            }
             return P;
         }
 
@@ -3289,20 +3392,20 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                 // 1) Adatforrások: feltöltött CSV, különben a munkamenet
                 let ftSrc = null, ppSrc = null;
                 const fFt = $('csvFile').files[0], fPp = $('csvPossession').files[0];
-                if (fFt) ftSrc = eventsFromCsv(await readFileAsync(fFt), homeName, awayName);
+                if (fFt) ftSrc = eventsFromCsv(await getFileData('csvFile'), homeName, awayName);
                 else if (state.modules.fieldtilt.eventsLog.length) ftSrc = eventsFromModule(state.modules.fieldtilt);
-                if (fPp) ppSrc = eventsFromCsv(await readFileAsync(fPp), homeName, awayName);
-                else if (state.modules.ppda.eventsLog.length) ppSrc = eventsFromModule(state.modules.ppda);
+                if (fPp) ppSrc = eventsFromCsv(await getFileData('csvPossession'), homeName, awayName);
+                else if (state.modules.possession.eventsLog.length) ppSrc = eventsFromModule(state.modules.possession);
 
                 if (ftSrc && !ftSrc.events.length) throw new Error(t('rep.noFtEvents'));
                 if (ppSrc && !ppSrc.events.length) ppSrc = null;
                 if (!ftSrc && !ppSrc) throw new Error(t('rep.noData'));
                 if (ppSrc && ppSrc.events.some(e => e.action === 'Sikeres Passz' && !e.side)) {
-                    showWarn(t('rep.ppdaSideWarn'));
+                    showWarn(t('rep.possSideWarn'));
                 }
 
                 const FT = ftSrc ? computeFieldTilt(ftSrc) : null;
-                const PP = ppSrc ? computePPDA(ppSrc) : null;
+                const PP = ppSrc ? computePossessionMetrics(ppSrc) : null;
 
                 // 2) Fejléc
                 safeText('renderHomeName', homeName || t('pdf.defHome'));
@@ -3315,8 +3418,8 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                 infoBar.style.display = infoParts.length ? 'block' : 'none';
 
                 const setLogo = async (inputId, imgId, url) => {
-                    const f = $(inputId).files[0];
-                    if (f) $(imgId).src = await readFileAsync(f, true);
+                    const data = await getFileData(inputId, true);
+                    if (data) $(imgId).src = data;
                     else if (url) $(imgId).src = url;
                 };
                 await setLogo('homeLogo', 'renderHomeLogo', mlszLogos.home);
@@ -3354,9 +3457,11 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
                 }
                 $('bar-stats-container').innerHTML = html;
 
-                $('ppdaBlock').style.display = PP ? 'grid' : 'none';
+                $('possBlock').style.display = PP ? 'block' : 'none';
                 if (PP) {
-                    safeText('renderHomePPDA', PP.ppda.H); safeText('renderAwayPPDA', PP.ppda.V);
+                    safeText('pmHomeOpp', PP.oppPassesPerRegain.H); safeText('pmAwayOpp', PP.oppPassesPerRegain.V);
+                    safeText('pmHomePassPoss', PP.passPossPct.H); safeText('pmAwayPassPoss', PP.passPossPct.V);
+                    safeText('pmHomeAvg', PP.avgPassesPerSeq.H); safeText('pmAwayAvg', PP.avgPassesPerSeq.V);
                     safeText('renderHomeMaxSeq', PP.maxSeq.H); safeText('renderAwayMaxSeq', PP.maxSeq.V);
                 }
 
@@ -3716,6 +3821,8 @@ For questions, requests or problems, contact Zsuzsó via Messenger, phone or at 
             applyMlszData(d);
         }
 
+        $('csvFile').addEventListener('change', () => { hideError(); cacheFile('csvFile'); });
+        $('csvPossession').addEventListener('change', () => { hideError(); cacheFile('csvPossession'); });
         $('mlszPaste').addEventListener('paste', handleMlszPaste);
         $('mlszPaste').addEventListener('change', () => { const v = $('mlszPaste').value; if (v.length > 50) processMlszPasted('', v); });
 
